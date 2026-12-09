@@ -68,7 +68,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
 .dtag{padding:calc(var(--u)*5);font-size:calc(var(--u)*11);background:rgba(0,0,0,.35)}
 .dvid{display:none;background:#000;border-bottom:calc(var(--u)*2) solid #101010;position:relative}
 .dvid.on{display:block}
-.dvid video{display:block;width:100%;height:calc(var(--u)*92);background:#000;object-fit:contain}
+.dvid video{pointer-events:none;-webkit-user-select:none;user-select:none;display:block;width:100%;height:calc(var(--u)*92);background:#000;object-fit:contain}
 .dvid.on+.dname{padding:calc(var(--u)*6) calc(var(--u)*8);font-size:calc(var(--u)*15)}
 .draw.vid{padding:calc(var(--u)*7)}
 .draw.vid .dtag{padding:calc(var(--u)*3);font-size:calc(var(--u)*10)}
@@ -82,6 +82,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
 .dname{padding:calc(var(--u)*20) calc(var(--u)*10);font-size:calc(var(--u)*20);line-height:1.15;text-shadow:0 calc(var(--u)*1.5) 0 rgba(0,0,0,.55)}
 .dbtns{display:flex;background:#0a0a0a}
 .dbtn{flex:1;height:calc(var(--u)*28);border:0;background:transparent;color:#fff;font:inherit;font-size:calc(var(--u)*12)}
+.dbtn[hidden]{display:none}.dbtn[hidden]+.dbtn{border-left:0}
 .dbtn+.dbtn{border-left:calc(var(--u)*1.5) solid #333}
 .dbtn:active{background:#222}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -101,7 +102,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
     <button class="tile t-sky"><svg viewBox="0 0 40 40"><path d="M8 8l8-4 4 6 4-6 8 4 4 12-6 2v14H10V22l-6-2z" fill="#3a63d8" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Sauvegarder</span></button>
   </div>
   <div class="band">Options de jeu</div>
-  <div class="draw" id="draw" hidden role="dialog" aria-label="Technique tirée"><div class="dcard"><div class="dtag" id="dtag"></div><div class="dvid" id="dvid"><video id="dvideo" muted loop playsinline controls preload="auto"></video></div><div class="dname" id="dname"></div><div class="dmeta" id="dmeta"></div><div class="dbtns"><button class="dbtn" id="dagain">Retirer</button><button class="dbtn" id="dclose">Fermer</button></div></div></div>
+  <div class="draw" id="draw" hidden role="dialog" aria-label="Technique tirée"><div class="dcard"><div class="dtag" id="dtag"></div><div class="dvid" id="dvid"><video id="dvideo" muted playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback noplaybackrate" preload="auto" tabindex="-1"></video></div><div class="dname" id="dname"></div><div class="dmeta" id="dmeta"></div><div class="dbtns"><button class="dbtn" id="drewatch" hidden>Revoir</button><button class="dbtn" id="dagain">Retirer</button><button class="dbtn" id="dclose">Fermer</button></div></div></div>
   <div class="foot">
     <div class="stats">
       <div class="stat"><span>Motivation</span><em>0 p</em></div>
@@ -132,10 +133,11 @@ POOL=[];T.forEach(function(t,i){if(FR[norm(t[0])])POOL.push(i);});
 if(!POOL.length)POOL=T.map(function(_,i){return i;});});
 fetch("tech-info.json").then(function(r){return r.ok?r.json():{};}).then(function(j){INFO=j;}).catch(function(){});
 fetch("videos.json").then(function(r){return r.ok?r.json():{};}).then(function(j){Object.keys(j).forEach(function(k){VID[norm(k)]=j[k];});}).catch(function(){});
-function stopVid(){dv.pause();dv.removeAttribute("src");dv.load();dvid.classList.remove("on");}
+var rw=document.getElementById("drewatch");dv.addEventListener("contextmenu",function(e){e.preventDefault();});
+function stopVid(){dv.pause();dv.removeAttribute("src");dv.load();dvid.classList.remove("on");rw.hidden=true;}
 function showVid(name){var u=VID[norm(name)];stopVid();if(!u)return;
-dv.onerror=function(){dvid.classList.remove("on");dr.classList.remove("vid");};
-dv.src=u;dvid.classList.add("on");var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
+dv.onerror=function(){dvid.classList.remove("on");dr.classList.remove("vid");rw.hidden=true;};
+dv.src=u;dvid.classList.add("on");rw.hidden=false;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
 function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getElementById("dmeta");box.innerHTML="";if(!d)return;
 [["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],["Sous-type",d.s||"Normal",""]].forEach(function(x){if(!x[1])return;
 var c=document.createElement("div");c.className="dm "+x[2];var a=document.createElement("small"),b=document.createElement("b");a.textContent=x[0];b.textContent=x[1];c.appendChild(a);c.appendChild(b);box.appendChild(c);});}
@@ -144,6 +146,7 @@ document.getElementById("dname").textContent=FR[norm(T[i][0])]||T[i][0];document
 function closeDraw(){dr.hidden=true;stopVid();}
 document.getElementById("techBtn").addEventListener("click",pick);
 document.getElementById("dagain").addEventListener("click",pick);
+rw.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
 document.getElementById("dclose").addEventListener("click",closeDraw);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDraw();});
 </script>
