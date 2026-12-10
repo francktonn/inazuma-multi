@@ -150,9 +150,6 @@ button.irow.sel .en{color:#fff}
 .pav img{width:100%;height:100%;object-fit:contain}
 .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*10)}
 .pinfo .dm b{color:#c9e86a}
-.card .face{position:relative;overflow:hidden;display:grid;place-items:center}
-.face img{width:100%;height:100%;object-fit:contain}
-.face .pn{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*1.5) calc(var(--u)*3);background:rgba(5,11,28,.82);font-size:calc(var(--u)*9);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -323,9 +320,7 @@ function pimg(src,alt,lazy){var x=document.createElement("img");x.alt=alt||"";x.
 x.referrerPolicy="no-referrer";x.onerror=function(){x.style.visibility="hidden";};x.src=src;return x;}
 function renderProf(){var nm=PROF.n||"Joueur";
 gid("pname").textContent=nm;gid("pplayer").textContent=PROF.p?PROF.p.n:"Aucune";
-var av=gid("pav");av.textContent="";if(PROF.p)av.appendChild(pimg(PROF.p.i,PROF.p.n));
-var f=document.querySelector("#cards .face");if(f){f.textContent="";if(PROF.p)f.appendChild(pimg(PROF.p.i,PROF.p.n));
-if(PROF.p||PROF.n)f.appendChild(el("span","pn",nm));}}
+var av=gid("pav");av.textContent="";if(PROF.p)av.appendChild(pimg(PROF.p.i,PROF.p.n));}
 /* players.json : [[nom, urlImage, poste?], ...] ou {"Nom": "urlImage", ...} */
 function loadPlayers(){if(!PLP)PLP=fetch("players.json").then(function(r){return r.ok?r.json():[];}).then(function(j){var L=[];
 if(Array.isArray(j))j.forEach(function(x){if(Array.isArray(x))L.push([x[0],x[1],x[2]]);else if(x&&typeof x==="object")L.push([x.n||x.name,x.i||x.img||x.image,x.p||x.pos]);});
