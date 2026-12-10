@@ -196,9 +196,9 @@ function stopVid(){dv.pause();dv.removeAttribute("src");dv.load();dvid.classList
 function showVid(name){var u=VID[norm(name)];stopVid();if(!u)return;
 dv.onerror=function(){dvid.classList.remove("on");rw.hidden=true;var r=document.getElementById("ireplay");if(r)r.hidden=true;};
 dv.src=u;dvid.classList.add("on");rw.hidden=false;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
-function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getElementById("dmeta"),el=document.getElementById("delem");box.innerHTML="";el.className="telem";if(!d)return;
+function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getElementById("dmeta"),el=document.getElementById("delem");box.innerHTML="";el.className="telem";if(!d){var z=document.createElement("div");z.className="dm";z.innerHTML="<small>Infos</small><b>Non renseignées</b>";box.appendChild(z);return;}
 if(d.e)el.className="telem el-"+d.e;
-[["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],["Sous-type",d.s||"Normal",""]].forEach(function(x){if(!x[1])return;
+[["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],[d.kt||"Esprit Guerrier",d.k,""],["Sous-type",d.m?d.s||"Normal":"",""]].forEach(function(x){if(!x[1])return;
 var c=document.createElement("div");c.className="dm "+x[2];var a=document.createElement("small"),b=document.createElement("b");a.textContent=x[0];b.textContent=x[1];c.appendChild(a);c.appendChild(b);box.appendChild(c);});}
 function pick(){NP.then(function(){var i;do{i=POOL[Math.floor(Math.random()*POOL.length)];}while(i===last&&POOL.length>1);last=i;
 sheet(T[i][0],T[i][1]);bdr.hidden=false;document.getElementById("dclose").focus();});}
