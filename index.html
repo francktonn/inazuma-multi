@@ -114,6 +114,14 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
 .irow .fr{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .irow .en{max-width:45%;font-size:calc(var(--u)*8.5);font-weight:400;color:#9db8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ipage button:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*-2)}
+.ipage.season{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 45%,#e6f27a 0,#a9d84a 55%,#6fb83a 100%)}
+.ipage.season[hidden]{display:none}
+.season .title{position:relative;flex:none;height:calc(var(--u)*30)}
+.season #ireplay{right:calc(var(--u)*76)}
+.season #ireplay[hidden]{display:none}
+button.irow{width:100%;height:calc(var(--u)*24);border:calc(var(--u)*1.5) solid transparent;color:#fff;font:inherit;font-size:calc(var(--u)*11.5);text-align:left;cursor:pointer}
+button.irow.sel{border-color:#fff;background:#d9700c}
+button.irow.sel .en{color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -186,24 +194,27 @@ fetch("videos.json").then(function(r){return r.ok?r.json():{};}).then(function(j
 dv.addEventListener("contextmenu",function(e){e.preventDefault();});
 function stopVid(){dv.pause();dv.removeAttribute("src");dv.load();dvid.classList.remove("on");rw.hidden=true;}
 function showVid(name){var u=VID[norm(name)];stopVid();if(!u)return;
-dv.onerror=function(){dvid.classList.remove("on");rw.hidden=true;};
+dv.onerror=function(){dvid.classList.remove("on");rw.hidden=true;var r=document.getElementById("ireplay");if(r)r.hidden=true;};
 dv.src=u;dvid.classList.add("on");rw.hidden=false;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});}
 function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getElementById("dmeta"),el=document.getElementById("delem");box.innerHTML="";el.className="telem";if(!d)return;
 if(d.e)el.className="telem el-"+d.e;
 [["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],["Sous-type",d.s||"Normal",""]].forEach(function(x){if(!x[1])return;
 var c=document.createElement("div");c.className="dm "+x[2];var a=document.createElement("small"),b=document.createElement("b");a.textContent=x[0];b.textContent=x[1];c.appendChild(a);c.appendChild(b);box.appendChild(c);});}
 function pick(){NP.then(function(){var i;do{i=POOL[Math.floor(Math.random()*POOL.length)];}while(i===last&&POOL.length>1);last=i;
-var n=T[i][0],cat=T[i][1],nm=document.getElementById("dname"),tg=document.getElementById("dtag");
+sheet(T[i][0],T[i][1]);bdr.hidden=false;document.getElementById("dclose").focus();});}
+function sheet(n,cat){var nm=document.getElementById("dname"),tg=document.getElementById("dtag");
 nm.textContent=FR[norm(n)]||n;nm.classList.toggle("sm",nm.textContent.length>28);
 tg.textContent=cat;tg.className="ttag c-"+cat;
 var fa=FA[norm(n)+"|"+cat];document.getElementById("ddesc").textContent=fa&&FAL[fa]?"Première apparition : "+FAL[fa]:"Voici une technique de "+cat.toLowerCase()+" tirée au sort !";
-showVid(n);showMeta(n,cat);tdr.hidden=false;bdr.hidden=false;document.getElementById("dclose").focus();});}
+showVid(n);showMeta(n,cat);
+document.querySelector(".tcap").textContent=ipg.hidden?"Utilisez les boutons de l’écran du bas.":"Choisis une autre technique sur l’écran du bas.";
+tdr.hidden=false;}
 function closeDraw(){tdr.hidden=true;bdr.hidden=true;stopVid();document.getElementById("techBtn").focus();}
 document.getElementById("techBtn").addEventListener("click",pick);
 document.getElementById("dagain").addEventListener("click",pick);
 document.getElementById("dclose").addEventListener("click",closeDraw);
 rw.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tdr.hidden)closeDraw();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tdr.hidden&&ipg.hidden)closeDraw();});
 
 /* ---------- page Infos > Techniques ---------- */
 var ipg=document.getElementById("ipage"),ilst=document.getElementById("ilist"),ivw="",isel="IE1",BY=null;
@@ -219,33 +230,42 @@ T.forEach(function(t){var k=norm(t[0])+"|"+t[1];if(seen[k])return;seen[k]=1;var 
 BY[c]=BY[c]||{};(BY[c][t[1]]=BY[c][t[1]]||[]).push({n:t[0],fr:FR[norm(t[0])]||"",e:(INFO[k]||{}).e||""});});
 Object.keys(BY).forEach(function(c){Object.keys(BY[c]).forEach(function(g){BY[c][g].sort(function(a,b){return (a.fr||a.n).localeCompare(b.fr||b.n,"fr");});});});}
 function total(c){var n=0;if(BY[c])CATS.forEach(function(g){n+=(BY[c][g]||[]).length;});return n;}
-function drawList(){ilst.textContent="";
-if(ivw==="info"){var h1=el("div","ihead");h1.appendChild(el("span",null,"Infos"));ilst.appendChild(h1);
-var sc=el("div","iscroll");sc.appendChild(el("div","imsg","Choisis une rubrique sur l’écran du haut.\nTechniques : toutes les techniques spéciales, saison par saison."));sc.firstChild.style.whiteSpace="pre-line";ilst.appendChild(sc);return;}
-var hd=el("div","ihead");hd.appendChild(el("span",null,FULL[isel]));hd.appendChild(el("span",null,total(isel)+" techniques"));ilst.appendChild(hd);
+function msg(title,text){stopVid();tdr.hidden=true;ilst.hidden=false;ilst.textContent="";
+var h=el("div","ihead");h.appendChild(el("span",null,title));ilst.appendChild(h);
+var sc=el("div","iscroll"),m=el("div","imsg",text);m.style.whiteSpace="pre-line";sc.appendChild(m);ilst.appendChild(sc);}
+function seasonPage(){ipg.classList.add("season");
+ipg.innerHTML='<div class="title"><i></i>'+SHORT[isel]+'</div><button class="opt" id="ireplay" hidden>Revoir</button><button class="opt" id="iback">Retour</button>';
 var scr=el("div","iscroll");
 CATS.forEach(function(g){var arr=(BY[isel]||{})[g];if(!arr||!arr.length)return;
 var sec=el("div","isec"),sh=el("div","ish c-"+g);sh.appendChild(el("span",null,g));sh.appendChild(el("span",null,String(arr.length)));sec.appendChild(sh);
-arr.forEach(function(t){var r=el("div","irow"),dot=el("i","ied"+(t.e?" el-"+t.e:""));r.appendChild(dot);
+arr.forEach(function(t){var r=el("button","irow"),dot=el("i","ied"+(t.e?" el-"+t.e:""));r.setAttribute("data-n",t.n);r.setAttribute("data-c",g);r.appendChild(dot);
 r.appendChild(el("span","fr",t.fr||t.n));if(t.fr&&t.fr!==t.n)r.appendChild(el("span","en",t.n));sec.appendChild(r);});
 scr.appendChild(sec);});
 if(!scr.firstChild)scr.appendChild(el("div","imsg","Aucune technique pour cette saison (first-appearance.json manquant ?)."));
-ilst.appendChild(scr);}
-function drawTop(){
-if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button></div>';return;}
-var tiles=ORD.map(function(c,i){return '<button class="tile '+TCLS[i]+(c===isel?' sel':'')+'" data-s="'+c+'" aria-pressed="'+(c===isel)+'"><b class="cnt">'+total(c)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
-ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id="iback">Retour</button><div class="grid">'+tiles+'</div>';}
-function showInfo(v,focusSel){Promise.all([NP,IP,FP]).then(function(){build();ivw=v;drawTop();drawList();
-var f=v==="info"?gid("itech"):ipg.querySelector('[data-s="'+isel+'"]');if(f&&focusSel!==false)f.focus();});}
-function openInfo(){tdr.hidden=true;bdr.hidden=true;stopVid();ipg.hidden=false;ilst.hidden=false;showInfo("info");}
-function closeInfo(){ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
-function pickSeason(c){isel=c;[].forEach.call(ipg.querySelectorAll("[data-s]"),function(b){var on=b.getAttribute("data-s")===c;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);});drawList();var s=ilst.querySelector(".iscroll");if(s)s.scrollTop=0;}
+ipg.appendChild(scr);}
+function draw(){
+if(ivw==="season"){seasonPage();msg(FULL[isel],total(isel)+" techniques.\nChoisis-en une sur l’écran du bas pour voir ses infos et sa vidéo.");return;}
+ipg.classList.remove("season");
+if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button></div>';
+msg("Infos","Choisis une rubrique sur l’écran du bas.\nTechniques : toutes les techniques spéciales, saison par saison.");return;}
+var tiles=ORD.map(function(c,i){return '<button class="tile '+TCLS[i]+'" data-s="'+c+'"><b class="cnt">'+total(c)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
+ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id="iback">Retour</button><div class="grid">'+tiles+'</div>';
+msg("Techniques","Choisis une saison sur l’écran du bas.");}
+function showInfo(v){Promise.all([NP,IP,FP]).then(function(){build();ivw=v;draw();
+var f=v==="info"?gid("itech"):v==="tech"?ipg.querySelector('[data-s="'+isel+'"]'):gid("iback");if(f)f.focus();});}
+function openInfo(){bdr.hidden=true;ipg.hidden=false;showInfo("info");}
+function closeInfo(){stopVid();tdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
+function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="tech")showInfo("info");else closeInfo();}
+function choose(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
+ilst.hidden=true;sheet(b.getAttribute("data-n"),b.getAttribute("data-c"));gid("ireplay").hidden=rw.hidden;}
 gid("infoBtn").addEventListener("click",openInfo);
 ipg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-if(b.id==="iback"){ivw==="tech"?showInfo("info"):closeInfo();}
-else if(b.id==="itech"){showInfo("tech");}
-else if(b.hasAttribute("data-s")){pickSeason(b.getAttribute("data-s"));}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ipg.hidden){ivw==="tech"?showInfo("info"):closeInfo();}});
+if(b.id==="iback")goBack();
+else if(b.id==="itech")showInfo("tech");
+else if(b.id==="ireplay")rw.click();
+else if(b.hasAttribute("data-s")){isel=b.getAttribute("data-s");showInfo("season");}
+else if(b.hasAttribute("data-n"))choose(b);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ipg.hidden)goBack();});
 </script>
 </body>
 </html>
