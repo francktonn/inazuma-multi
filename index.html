@@ -92,6 +92,28 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
 .bbtn[hidden]{display:none}
 .bbtn:active{filter:brightness(.8);transform:translateY(calc(var(--u)*1))}
 .bbtn:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*1)}
+/* ---------- page Infos / Techniques ---------- */
+.ipage,.ilist{position:absolute;inset:0;z-index:8}
+.ipage{background:repeating-linear-gradient(135deg,#bfe97a 0 calc(var(--u)*10),#a6dc5c calc(var(--u)*10) calc(var(--u)*20))}
+.ilist{background:radial-gradient(circle at 50% 45%,#e6f27a 0,#a9d84a 55%,#6fb83a 100%);display:flex;flex-direction:column}
+.ipage[hidden],.ilist[hidden]{display:none}
+.ipage .tile{height:calc(var(--u)*58)}
+.tile.sel{outline:calc(var(--u)*3.5) solid #fff;outline-offset:calc(var(--u)*-3.5)}
+.tile .cnt{position:absolute;left:0;right:0;top:calc(var(--u)*10);font-size:calc(var(--u)*27);line-height:1;text-align:center;text-shadow:0 calc(var(--u)*2) 0 rgba(0,0,0,.45)}
+.ihead{flex:none;height:calc(var(--u)*26);background:#0a0a0a;border-bottom:calc(var(--u)*1.5) solid #555;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*8);padding:0 calc(var(--u)*10);font-size:calc(var(--u)*13);font-weight:400;white-space:nowrap}
+.ihead span:first-child{overflow:hidden;text-overflow:ellipsis}
+.ihead span:last-child{font-size:calc(var(--u)*10);color:#c9e86a}
+.iscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--u)*7) calc(var(--u)*9) calc(var(--u)*9)}
+.imsg{padding:calc(var(--u)*10);border:calc(var(--u)*2.5) solid #d9b8ff;border-radius:calc(var(--u)*7);background:linear-gradient(#a874ff,#6a3fd0);font-size:calc(var(--u)*12);font-weight:400;line-height:1.35;text-align:center}
+.isec{margin-bottom:calc(var(--u)*7)}
+.ish{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*17);padding:0 calc(var(--u)*7);border:calc(var(--u)*1) solid #fff;border-radius:calc(var(--u)*3);font-size:calc(var(--u)*10.5);text-transform:uppercase;color:#fff}
+.ish.c-Tir{background:#d62b2b}.ish.c-Dribble{background:#1c58c9}.ish.c-Défense{background:#1f9a3b}.ish.c-Gardien{background:#e68a12}
+.irow{display:flex;align-items:center;gap:calc(var(--u)*6);height:calc(var(--u)*18);margin-top:calc(var(--u)*2);padding:0 calc(var(--u)*7);background:rgba(10,42,110,.93);border-radius:calc(var(--u)*2);font-size:calc(var(--u)*10.5)}
+.ied{flex:none;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:calc(var(--u)*2);border:calc(var(--u)*1) solid #fff;background:#777}
+.ied.el-Feu{background:#ff6a3a}.ied.el-Forêt{background:#3fbf55}.ied.el-Vent{background:#43c0ee}.ied.el-Montagne{background:#c99a4a}.ied.el-Néant{background:#a56bff}
+.irow .fr{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .en{max-width:45%;font-size:calc(var(--u)*8.5);font-weight:400;color:#9db8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipage button:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*-2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -105,7 +127,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
     <button class="tile t-blue"><svg viewBox="0 0 40 40"><path d="M24 2 8 22h9l-3 16 18-22h-10z" fill="#fff" stroke="#0f6a96" stroke-width="2" stroke-linejoin="round"/></svg><span>Inventaire</span></button>
     <button class="tile t-purple" id="techBtn"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Tech. spé. &amp; EG</span></button>
     <button class="tile t-green"><svg viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="28" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 6v28M3 20h34" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Stratégie</span></button>
-    <button class="tile t-orange"><svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="11" fill="#ffe9b8" stroke="#fff" stroke-width="3"/><path d="M26 26l11 11" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span>Infos</span></button>
+    <button class="tile t-orange" id="infoBtn"><svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="11" fill="#ffe9b8" stroke="#fff" stroke-width="3"/><path d="M26 26l11 11" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span>Infos</span></button>
     <button class="tile t-sky"><svg viewBox="0 0 40 40"><path d="M8 8l8-4 4 6 4-6 8 4 4 12-6 2v14H10V22l-6-2z" fill="#3a63d8" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Sauvegarder</span></button>
   </div>
   <div class="band">Options de jeu</div>
@@ -116,6 +138,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
       <button class="bbtn t-red" id="dclose">Fermer</button>
     </div>
   </div>
+  <div class="ipage" id="ipage" hidden role="dialog" aria-label="Infos"></div>
   <div class="foot">
     <div class="stats">
       <div class="stat"><span>Motivation</span><em>0 p</em></div>
@@ -138,6 +161,7 @@ body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","
     <div class="tdesc" id="ddesc"></div>
     <div class="tcap">Utilisez les boutons de l’écran du bas.</div>
   </div>
+  <div class="ilist" id="ilist" hidden></div>
   <div class="bar">
     <div class="cell"><small>Titre</small><div style="font-size:calc(var(--u)*13)">Comme le vent</div></div>
   </div>
@@ -156,8 +180,8 @@ var POOL=[];
 var NP=fetch("names-fr.json").then(function(r){return r.ok?r.json():{};}).then(function(j){Object.keys(j).forEach(function(k){FR[norm(k)]=j[k];});}).catch(function(){}).then(function(){
 POOL=[];T.forEach(function(t,i){if(FR[norm(t[0])])POOL.push(i);});
 if(!POOL.length)POOL=T.map(function(_,i){return i;});});
-fetch("tech-info.json").then(function(r){return r.ok?r.json():{};}).then(function(j){INFO=j;}).catch(function(){});
-fetch("first-appearance.json").then(function(r){return r.ok?r.json():{};}).then(function(j){FA=j;}).catch(function(){});
+var IP=fetch("tech-info.json").then(function(r){return r.ok?r.json():{};}).then(function(j){INFO=j;}).catch(function(){});
+var FP=fetch("first-appearance.json").then(function(r){return r.ok?r.json():{};}).then(function(j){FA=j;}).catch(function(){});
 fetch("videos.json").then(function(r){return r.ok?r.json():{};}).then(function(j){Object.keys(j).forEach(function(k){VID[norm(k)]=j[k];});}).catch(function(){});
 dv.addEventListener("contextmenu",function(e){e.preventDefault();});
 function stopVid(){dv.pause();dv.removeAttribute("src");dv.load();dvid.classList.remove("on");rw.hidden=true;}
@@ -180,6 +204,48 @@ document.getElementById("dagain").addEventListener("click",pick);
 document.getElementById("dclose").addEventListener("click",closeDraw);
 rw.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tdr.hidden)closeDraw();});
+
+/* ---------- page Infos > Techniques ---------- */
+var ipg=document.getElementById("ipage"),ilst=document.getElementById("ilist"),ivw="",isel="IE1",BY=null;
+var ORD=["IE1","IE2","IE3","GO","CS","Galaxy","Ares","Orion","VR"];
+var SHORT={IE1:"Inazuma 1",IE2:"Inazuma 2",IE3:"Inazuma 3",GO:"Inazuma GO",CS:"Chrono Stone",Galaxy:"Galaxy",Ares:"Ares",Orion:"Orion",VR:"Victory Road"};
+var FULL={IE1:"Inazuma Eleven 1",IE2:"Inazuma Eleven 2",IE3:"Inazuma Eleven 3",GO:"Inazuma Eleven GO",CS:"Inazuma Eleven GO 2 : Chrono Stone",Galaxy:"Inazuma Eleven GO Galaxy",Ares:"Inazuma Eleven Ares",Orion:"Inazuma Eleven Orion",VR:"Inazuma Eleven Victory Road"};
+var TCLS=["t-red","t-blue","t-purple","t-green","t-orange","t-sky","t-red","t-blue","t-purple"];
+var CATS=["Tir","Dribble","Défense","Gardien"];
+function gid(i){return document.getElementById(i);}
+function el(tag,cls,txt){var x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;}
+function build(){if(BY)return;BY={};var seen={};
+T.forEach(function(t){var k=norm(t[0])+"|"+t[1];if(seen[k])return;seen[k]=1;var c=FA[k];if(!c||!SHORT[c])return;
+BY[c]=BY[c]||{};(BY[c][t[1]]=BY[c][t[1]]||[]).push({n:t[0],fr:FR[norm(t[0])]||"",e:(INFO[k]||{}).e||""});});
+Object.keys(BY).forEach(function(c){Object.keys(BY[c]).forEach(function(g){BY[c][g].sort(function(a,b){return (a.fr||a.n).localeCompare(b.fr||b.n,"fr");});});});}
+function total(c){var n=0;if(BY[c])CATS.forEach(function(g){n+=(BY[c][g]||[]).length;});return n;}
+function drawList(){ilst.textContent="";
+if(ivw==="info"){var h1=el("div","ihead");h1.appendChild(el("span",null,"Infos"));ilst.appendChild(h1);
+var sc=el("div","iscroll");sc.appendChild(el("div","imsg","Choisis une rubrique sur l’écran du haut.\nTechniques : toutes les techniques spéciales, saison par saison."));sc.firstChild.style.whiteSpace="pre-line";ilst.appendChild(sc);return;}
+var hd=el("div","ihead");hd.appendChild(el("span",null,FULL[isel]));hd.appendChild(el("span",null,total(isel)+" techniques"));ilst.appendChild(hd);
+var scr=el("div","iscroll");
+CATS.forEach(function(g){var arr=(BY[isel]||{})[g];if(!arr||!arr.length)return;
+var sec=el("div","isec"),sh=el("div","ish c-"+g);sh.appendChild(el("span",null,g));sh.appendChild(el("span",null,String(arr.length)));sec.appendChild(sh);
+arr.forEach(function(t){var r=el("div","irow"),dot=el("i","ied"+(t.e?" el-"+t.e:""));r.appendChild(dot);
+r.appendChild(el("span","fr",t.fr||t.n));if(t.fr&&t.fr!==t.n)r.appendChild(el("span","en",t.n));sec.appendChild(r);});
+scr.appendChild(sec);});
+if(!scr.firstChild)scr.appendChild(el("div","imsg","Aucune technique pour cette saison (first-appearance.json manquant ?)."));
+ilst.appendChild(scr);}
+function drawTop(){
+if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button></div>';return;}
+var tiles=ORD.map(function(c,i){return '<button class="tile '+TCLS[i]+(c===isel?' sel':'')+'" data-s="'+c+'" aria-pressed="'+(c===isel)+'"><b class="cnt">'+total(c)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
+ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id="iback">Retour</button><div class="grid">'+tiles+'</div>';}
+function showInfo(v,focusSel){Promise.all([NP,IP,FP]).then(function(){build();ivw=v;drawTop();drawList();
+var f=v==="info"?gid("itech"):ipg.querySelector('[data-s="'+isel+'"]');if(f&&focusSel!==false)f.focus();});}
+function openInfo(){tdr.hidden=true;bdr.hidden=true;stopVid();ipg.hidden=false;ilst.hidden=false;showInfo("info");}
+function closeInfo(){ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
+function pickSeason(c){isel=c;[].forEach.call(ipg.querySelectorAll("[data-s]"),function(b){var on=b.getAttribute("data-s")===c;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);});drawList();var s=ilst.querySelector(".iscroll");if(s)s.scrollTop=0;}
+gid("infoBtn").addEventListener("click",openInfo);
+ipg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+if(b.id==="iback"){ivw==="tech"?showInfo("info"):closeInfo();}
+else if(b.id==="itech"){showInfo("tech");}
+else if(b.hasAttribute("data-s")){pickSeason(b.getAttribute("data-s"));}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ipg.hidden){ivw==="tech"?showInfo("info"):closeInfo();}});
 </script>
 </body>
 </html>
