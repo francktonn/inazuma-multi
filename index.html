@@ -219,6 +219,9 @@ button.irow i.gav{display:block}
 .nc small{margin-left:6px;font-size:10px;opacity:.8}
 .sacts{display:flex;justify-content:flex-end;gap:14px;margin-top:6px}
 .snote{margin:4px 2px 0;font-size:12px;color:#ff8a80;min-height:1em}
+.slaunch{display:block;width:100%;height:46px;margin-top:12px;border:2px solid #101010;border-radius:10px;background:linear-gradient(#9d6bff,#4a2bb0);color:#fff;font:inherit;font-size:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5);cursor:pointer}
+.slaunch:disabled{opacity:.5}
+.slaunch:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -580,8 +583,6 @@ var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-pu
 else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs · Célèbres"],["gstartja","t-blue","Lancer Joueurs · Tous"]].forEach(function(x){
 var bs=el("button","bbtn "+x[1],x[2]);bs.id=x[0];if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);});}
 else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé. ou de Joueurs."));
-if(G.host){var gb=el("button","gband");gb.id="ggames";gb.type="button";gb.style.width="100%";gb.appendChild(el("span",null,"Jeux tirés"));
-gb.appendChild(el("b",null,"Tech "+GS.tech.length+"/"+ORD.length+" · Joueurs "+GS.joueur.length+"/"+ORD.length));gb.lastChild.style.letterSpacing="0";gb.appendChild(el("span",null,"(modifier)"));ctl.appendChild(gb);}
 gpg.appendChild(ctl);
 var sc=el("div","iscroll"),sec=el("div","isec"),sh=el("div","ish c-Défense");sh.appendChild(el("span",null,"Joueurs"));sh.appendChild(el("span",null,G.members.length+" / "+GMAX));sec.appendChild(sh);
 G.members.forEach(function(m){var r=el("button","irow"+(m.id===G.sel?" sel":""));r.type="button";r.setAttribute("data-m",m.id);r.setAttribute("aria-pressed",m.id===G.sel);
@@ -611,11 +612,10 @@ else if(b.id==="gjoin")joinGroup();
 else if(b.id==="gback"){G.view="menu";drawG();gid("gjoinmenu").focus();}
 else if(b.id==="gcancel"){gReset();G.view="menu";drawG();}
 else if(b.id==="gleave")leaveGroup();
-else if(b.id==="gstart")hostStart("tech");
-else if(b.id==="gstartjf")hostStart("joueur","fam");
-else if(b.id==="gstartja")hostStart("joueur","all");
-else if(b.id==="ggames")sOpen();
-else if(b.id==="grestart")hostStart(G.last?G.last.mode:"tech",G.last?G.last.pool:"");
+else if(b.id==="gstart")sOpen({mode:"tech",pool:""});
+else if(b.id==="gstartjf")sOpen({mode:"joueur",pool:"fam"});
+else if(b.id==="gstartja")sOpen({mode:"joueur",pool:"all"});
+else if(b.id==="grestart")sOpen(G.last||{mode:"tech",pool:""});
 else if(b.id==="gstop")hostStop();
 else if(b.id==="ggame"){G.view="game";drawG();}
 else if(b.id==="gtogroup"){G.view="group";G.sel=null;drawG();}
@@ -776,15 +776,15 @@ function tPool(){var P=POOL.filter(function(i){return gOk("tech",tGame(i));});re
 function jPool(kind){var J=jPools(),seen={},out=[];
 PLAYERS.forEach(function(p,i){if(seen[p.k]||!gOk("joueur",jGame(i)))return;if(kind==="fam"&&J.cnt[p.k]<2)return;seen[p.k]=1;out.push(i);});
 return out.length?out:kind==="fam"?jPool("all"):J.all;}
-var sm=gid("smodal"),sbody=gid("sbody"),SM={back:null,note:"",cnt:null};
+var sm=gid("smodal"),sbody=gid("sbody"),SM={back:null,note:"",cnt:null,launch:null};
 function sCounts(){if(SM.cnt)return SM.cnt;var c={tech:{},joueur:{}},seen={};
 POOL.forEach(function(i){var g=tGame(i);if(g)c.tech[g]=(c.tech[g]||0)+1;});
 if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;});
 SM.cnt=c;return c;}
-function sOpen(){Promise.all([NP,FP,loadPlayers()]).then(function(){SM.back=document.activeElement;SM.note="";sm.hidden=false;sDraw();gid("sclose").focus();});}
+function sOpen(launch){SM.launch=launch&&launch.mode?launch:null;Promise.all([NP,FP,loadPlayers()]).then(function(){SM.back=document.activeElement;SM.note="";gid("stitle").textContent=SM.launch?"Choix des jeux":"Jeux tirés au sort";sm.hidden=false;sDraw();var f=gid("slaunch")||gid("sclose");f.focus();});}
 function sClose(){if(sm.hidden)return;sm.hidden=true;if(!gpg.hidden&&G.view==="group")drawG();if(SM.back&&SM.back.isConnected)SM.back.focus();}
 function sDraw(){var c=sCounts(),keep=sbody.scrollTop;sbody.textContent="";
-[["tech","Tech. spé.","technique"],["joueur","Joueurs","joueur"]].forEach(function(x){var m=x[0],sec=el("div","ssec"),h=el("h3",null,x[1]);
+[["tech","Tech. spé.","technique"],["joueur","Joueurs","joueur"]].forEach(function(x){if(SM.launch&&SM.launch.mode!==x[0])return;var m=x[0],sec=el("div","ssec"),h=el("h3",null,x[1]);
 var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool("all").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
 var ch=el("div","nchips");ORD.forEach(function(g,k){var on=GS[m].indexOf(g)>=0,b=el("button","nc"+(on?" s1":""),SHORT[g]);b.type="button";
 b.style.setProperty("--c",NG[4].items[k][1]);b.setAttribute("data-sg",m+"|"+g);b.setAttribute("aria-pressed",on);b.title=FULL[g];
@@ -792,10 +792,12 @@ if(c[m][g]!=null)b.appendChild(el("small",null,String(c[m][g])));ch.appendChild(
 var ac=el("div","sacts"),all=el("button","nclear","Tout cocher");all.type="button";all.setAttribute("data-sa",m);ac.appendChild(all);sec.appendChild(ac);
 if(m==="joueur"&&!(PLAYERS&&PLAYERS.length===JN))sec.appendChild(el("div","nlegend","Le jeu des joueurs est inconnu pour cette version de players.json : tous les joueurs restent tirables."));
 sbody.appendChild(sec);});
-sbody.appendChild(el("div","nlegend","Touche un jeu pour l’ajouter ou le retirer du tirage au sort (solo et parties en multi lancées depuis ce téléphone)."));
+sbody.appendChild(el("div","nlegend",SM.launch?"Touche un jeu pour l’ajouter ou le retirer, puis lance la partie.":"Touche un jeu pour l’ajouter ou le retirer du tirage au sort (solo et parties en multi lancées depuis ce téléphone)."));
+if(SM.launch){var lb=el("button","slaunch","Lancer la partie");lb.id="slaunch";lb.type="button";if(G.members.length<2)lb.disabled=true;sbody.appendChild(lb);}
 var nt=el("div","snote",SM.note);nt.setAttribute("aria-live","polite");sbody.appendChild(nt);sbody.scrollTop=keep;}
 sm.addEventListener("click",function(e){if(e.target===sm){sClose();return;}var b=e.target.closest("button");if(!b)return;SM.note="";
 if(b.id==="sclose"){sClose();return;}
+if(b.id==="slaunch"){var L=SM.launch;sClose();if(L)hostStart(L.mode,L.pool);return;}
 if(b.hasAttribute("data-sg")){var v=b.getAttribute("data-sg").split("|"),m=v[0],g=v[1],a=GS[m],k=a.indexOf(g);
 if(k>=0){if(a.length===1)SM.note="Garde au moins un jeu coché.";else a.splice(k,1);}else GS[m]=ORD.filter(function(c){return c===g||a.indexOf(c)>=0;});
 gsSave();sDraw();var y=sbody.querySelector('[data-sg="'+v.join("|")+'"]');if(y)y.focus();}
