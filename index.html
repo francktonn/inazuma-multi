@@ -657,7 +657,7 @@ P=jPool(pool==="all"?"all":"fam");if(P.length<G.members.length)P=jPool("all");if
 G.last={mode:mode,pool:pool||""};
 var used={},ids=G.members.map(function(m){return m.id;});G.assign={};
 ids.forEach(function(id){var i,k=0;do{i=P[Math.floor(Math.random()*P.length)];k++;}while(used[gKey(i,mode)]&&k<500);used[gKey(i,mode)]=1;G.assign[id]=i;});
-G.rnd=(G.rnd||0)+1;G.hg={mode:mode,round:G.rnd,over:false,winner:"",log:"La partie commence ! Jeux : "+gList(mode)+".\nPosez vos questions chacun votre tour.",players:ids.map(function(id){return {id:id,found:false,by:""};})};
+G.rnd=(G.rnd||0)+1;G.hg={mode:mode,round:G.rnd,over:false,winner:"",log:"",players:ids.map(function(id){return {id:id,found:false,by:""};})};
 gGameBroadcast();});}
 function hostStop(){if(!G.host)return;G.hg=null;G.assign={};gGameBroadcast();}
 function gCheckEnd(){var g=G.hg,left=g.players.filter(function(p){return !p.found;});
@@ -732,7 +732,7 @@ var gq=gid("gq");gq.value=G.q||"";gGameTop();gSearch();return;}
 gpg.innerHTML='<div class="title"><i></i>'+(j?"Joueurs multi":"Tech. spé. multi")+'</div><button class="opt" id="gclose">Fermer</button>';
 gGameTop();if(!j&&!rw.hidden&&!tdr.hidden){var rb=el("button","opt","Revoir");rb.id="grew";rb.style.right="calc(var(--u)*78)";gpg.appendChild(rb);}
 var sc=el("div","iscroll");
-var info=el("div","imsg",(G.flash?G.flash+"\n":"")+g.log);info.style.whiteSpace="pre-line";info.style.marginBottom="calc(var(--u)*6)";sc.appendChild(info);
+var itx=(G.flash?G.flash+"\n":"")+g.log;if(itx.trim()){var info=el("div","imsg",itx);info.style.whiteSpace="pre-line";info.style.marginBottom="calc(var(--u)*6)";sc.appendChild(info);}
 if(gInGame()&&!g.over){var nbt=el("button","gband");nbt.id="gnotes";nbt.type="button";nbt.style.margin="0 0 calc(var(--u)*6)";nbt.style.width="100%";nbt.appendChild(el("b",null,"Bloc-note"));nbt.lastChild.style.letterSpacing="0";sc.appendChild(nbt);}
 var sec=el("div","isec"),left=g.list.filter(function(p){return !p.found;}).length,sh=el("div","ish c-Tir");
 sh.appendChild(el("span",null,g.over?"Résultats":"Touche un joueur pour deviner"));sh.appendChild(el("span",null,g.over?"":left+" à trouver"));sec.appendChild(sh);
