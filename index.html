@@ -212,6 +212,13 @@ button.irow i.gav{display:block}
 .ntext::placeholder{color:#7482a6}
 .nfoot{display:flex;justify-content:flex-end;margin-top:8px}
 .nclear{border:0;background:none;color:#ff6b5c;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+/* ---------- Jeux tirés au sort ---------- */
+.ssec{margin-bottom:14px}
+.ssec h3{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#f4c21b}
+.ssec h3 small{font-size:11px;letter-spacing:0;text-transform:none;color:#c9d3ea;font-weight:400}
+.nc small{margin-left:6px;font-size:10px;opacity:.8}
+.sacts{display:flex;justify-content:flex-end;gap:14px;margin-top:6px}
+.snote{margin:4px 2px 0;font-size:12px;color:#ff8a80;min-height:1em}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,12 +240,14 @@ button.irow i.gav{display:block}
     <div class="bbtns">
       <button class="bbtn t-blue" id="drewatch" hidden>Revoir</button>
       <button class="bbtn t-purple" id="dagain">Retirer</button>
+      <button class="bbtn t-green" id="dgames">Jeux tirés</button>
       <button class="bbtn t-red" id="dclose">Fermer</button>
     </div>
   </div>
   <div class="bdraw" id="jdraw" hidden role="group" aria-label="Actions sur le joueur"><div class="title"><i></i>Joueurs</div>
     <div class="bbtns">
       <button class="bbtn t-purple" id="jagain">Retirer</button>
+      <button class="bbtn t-green" id="jgames">Jeux tirés</button>
       <button class="bbtn t-red" id="jclose">Fermer</button>
     </div>
   </div>
@@ -298,6 +307,13 @@ button.irow i.gav{display:block}
   </div>
 </div>
 
+<div class="nmodal" id="smodal" hidden role="dialog" aria-modal="true" aria-labelledby="stitle">
+  <div class="nbox">
+    <div class="nhead"><span id="stitle">Jeux tirés au sort</span><button class="nx" id="sclose" aria-label="Fermer">✕</button></div>
+    <div class="nbody" id="sbody"></div>
+  </div>
+</div>
+
 <script>
 document.getElementById("cards").innerHTML=[1,2,3,4,5].map(function(){
 return '<div class="card empty"><div class="cb"><div class="face"></div></div></div>';}).join("");
@@ -323,7 +339,7 @@ function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getEleme
 if(d.e)el.className="telem el-"+d.e;
 [["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],[d.kt||"Esprit Guerrier",d.k,""],["Sous-type",d.m?d.s||"Normal":"",""]].forEach(function(x){if(!x[1])return;
 var c=document.createElement("div");c.className="dm "+x[2];var a=document.createElement("small"),b=document.createElement("b");a.textContent=x[0];b.textContent=x[1];c.appendChild(a);c.appendChild(b);box.appendChild(c);});}
-function pick(){jHide();NP.then(function(){var i;do{i=POOL[Math.floor(Math.random()*POOL.length)];}while(i===last&&POOL.length>1);last=i;
+function pick(){jHide();Promise.all([NP,FP]).then(function(){var P=tPool(),i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===last&&P.length>1);last=i;
 sheet(T[i][0],T[i][1]);bdr.hidden=false;document.getElementById("dclose").focus();});}
 function sheet(n,cat){var nm=document.getElementById("dname"),tg=document.getElementById("dtag");
 nm.textContent=FR[norm(n)]||n;nm.classList.toggle("sm",nm.textContent.length>28);
@@ -563,7 +579,10 @@ var band=el("button","gband");band.id="gcopy";band.type="button";band.appendChil
 var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-purple","Partie en cours › Jouer");bg.id="ggame";ctl.appendChild(bg);}
 else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs · Célèbres"],["gstartja","t-blue","Lancer Joueurs · Tous"]].forEach(function(x){
 var bs=el("button","bbtn "+x[1],x[2]);bs.id=x[0];if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);});}
-else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé. ou de Joueurs."));gpg.appendChild(ctl);
+else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé. ou de Joueurs."));
+if(G.host){var gb=el("button","gband");gb.id="ggames";gb.type="button";gb.style.width="100%";gb.appendChild(el("span",null,"Jeux tirés"));
+gb.appendChild(el("b",null,"Tech "+GS.tech.length+"/"+ORD.length+" · Joueurs "+GS.joueur.length+"/"+ORD.length));gb.lastChild.style.letterSpacing="0";gb.appendChild(el("span",null,"(modifier)"));ctl.appendChild(gb);}
+gpg.appendChild(ctl);
 var sc=el("div","iscroll"),sec=el("div","isec"),sh=el("div","ish c-Défense");sh.appendChild(el("span",null,"Joueurs"));sh.appendChild(el("span",null,G.members.length+" / "+GMAX));sec.appendChild(sh);
 G.members.forEach(function(m){var r=el("button","irow"+(m.id===G.sel?" sel":""));r.type="button";r.setAttribute("data-m",m.id);r.setAttribute("aria-pressed",m.id===G.sel);
 r.appendChild(m.i?pimg(m.i,""):el("i","gav"));if(m.i)r.lastChild.className="gav";r.appendChild(el("span","fr",m.n||"Joueur"));
@@ -595,6 +614,7 @@ else if(b.id==="gleave")leaveGroup();
 else if(b.id==="gstart")hostStart("tech");
 else if(b.id==="gstartjf")hostStart("joueur","fam");
 else if(b.id==="gstartja")hostStart("joueur","all");
+else if(b.id==="ggames")sOpen();
 else if(b.id==="grestart")hostStart(G.last?G.last.mode:"tech",G.last?G.last.pool:"");
 else if(b.id==="gstop")hostStop();
 else if(b.id==="ggame"){G.view="game";drawG();}
@@ -618,12 +638,12 @@ function wTech(m){return isJ(m)?"son joueur":"sa technique";}
 function wThe(m){return isJ(m)?"le joueur":"la technique";}
 function mName(id){var n="Joueur";G.members.forEach(function(m){if(m.id===id)n=m.n||"Joueur";});return n;}
 function mOf(id){var r=null;G.members.forEach(function(m){if(m.id===id)r=m;});return r;}
-function cleanGame(g){var md=isJ(g.mode)?"joueur":"tech";return {mode:md,round:+g.round||0,over:!!g.over,winner:String(g.winner||""),log:String(g.log||"").slice(0,160),mine:vIdx(g.mine,md),
+function cleanGame(g){var md=isJ(g.mode)?"joueur":"tech";return {mode:md,round:+g.round||0,over:!!g.over,winner:String(g.winner||""),log:String(g.log||"").slice(0,300),mine:vIdx(g.mine,md),
 list:(Array.isArray(g.list)?g.list:[]).slice(0,GMAX).map(function(p){p=p||{};return {id:String(p.id||""),found:!!p.found,by:String(p.by||""),tech:vIdx(p.tech,md)};})};}
 /* Joueurs : un seul exemplaire par nom ; « Célèbres » = joueurs présents dans plusieurs jeux */
 var JP=null;
 function jPools(){if(JP)return JP;var cnt={},first={},order=[];PLAYERS.forEach(function(p,i){if(cnt[p.k]==null){cnt[p.k]=0;first[p.k]=i;order.push(p.k);}cnt[p.k]++;});
-JP={all:[],fam:[]};order.forEach(function(k){JP.all.push(first[k]);if(cnt[k]>=2)JP.fam.push(first[k]);});return JP;}
+JP={all:[],fam:[],cnt:cnt};order.forEach(function(k){JP.all.push(first[k]);if(cnt[k]>=2)JP.fam.push(first[k]);});return JP;}
 /* hôte */
 function gState(forId){var g=G.hg;return {mode:g.mode,round:g.round,over:g.over,winner:g.winner,log:g.log,mine:G.assign[forId]!=null?G.assign[forId]:-1,
 list:g.players.map(function(p){return {id:p.id,found:p.found,by:p.by,tech:(p.found||g.over||p.id===forId)?G.assign[p.id]:-1};})};}
@@ -631,13 +651,13 @@ function gGameBroadcast(){if(!G.host)return;var g=G.hg;
 G.conns.forEach(function(c){if(c.open)try{c.send({t:"game",g:g?gState(c.peer):null});}catch(e){}});applyGame(g?gState(G.me):null);}
 function gKey(i,m){return isJ(m)?PLAYERS[i].k:norm(T[i][0]);}
 function hostStart(mode,pool){if(!G.host||G.members.length<2)return;mode=isJ(mode)?"joueur":"tech";
-(isJ(mode)?loadPlayers():NP).then(function(){var P;
+Promise.all([NP,FP,isJ(mode)?loadPlayers():null]).then(function(){var P;
 if(isJ(mode)){if(!PLAYERS||!PLAYERS.length){G.flash="Liste des joueurs introuvable : ajoute players.json à côté de index.html.";if(!gpg.hidden)drawG();return;}
-P=pool==="all"?jPools().all:jPools().fam;if(P.length<G.members.length){P=jPools().all;pool="all";}}else P=POOL;
+P=jPool(pool==="all"?"all":"fam");if(P.length<G.members.length)P=jPool("all");if(P.length<G.members.length)P=jPools().all;}else{P=tPool();if(P.length<G.members.length)P=POOL;}
 G.last={mode:mode,pool:pool||""};
 var used={},ids=G.members.map(function(m){return m.id;});G.assign={};
 ids.forEach(function(id){var i,k=0;do{i=P[Math.floor(Math.random()*P.length)];k++;}while(used[gKey(i,mode)]&&k<500);used[gKey(i,mode)]=1;G.assign[id]=i;});
-G.rnd=(G.rnd||0)+1;G.hg={mode:mode,round:G.rnd,over:false,winner:"",log:"La partie commence ! Posez vos questions chacun votre tour.",players:ids.map(function(id){return {id:id,found:false,by:""};})};
+G.rnd=(G.rnd||0)+1;G.hg={mode:mode,round:G.rnd,over:false,winner:"",log:"La partie commence ! Jeux : "+gList(mode)+".\nPosez vos questions chacun votre tour.",players:ids.map(function(id){return {id:id,found:false,by:""};})};
 gGameBroadcast();});}
 function hostStop(){if(!G.host)return;G.hg=null;G.assign={};gGameBroadcast();}
 function gCheckEnd(){var g=G.hg,left=g.players.filter(function(p){return !p.found;});
@@ -691,7 +711,7 @@ if(hits.length>60)pmsg(box,hits.length+" résultats : seuls les 60 premiers sont
 function jTop(id,p){var pl=PLAYERS&&PLAYERS[p.tech];stopVid();tdr.hidden=true;ilst.hidden=true;gvw.hidden=false;
 var t=gid("gtitle"),c=gid("gcard"),d=gid("gdesc"),cap=gid("gcap");c.textContent="";
 t.textContent=pl?pl.n:"Joueur ?";var av=el("div","pav");if(pl)av.appendChild(pimg(pl.i,pl.n));c.appendChild(av);
-var info=el("div","pinfo");[["Poste",pl&&POSNAME[pl.p]||"?"],["Élément",pl&&pl.e||"?",pl&&pl.e?"el-"+pl.e:""]].forEach(function(x){
+var info=el("div","pinfo");[["Poste",pl&&POSNAME[pl.p]||"?"],["Élément",pl&&pl.e||"?",pl&&pl.e?"el-"+pl.e:""],["Jeu",SHORT[jGame(p.tech)]||"?"]].forEach(function(x){
 var b=el("div","dm "+(x[2]||""));b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));info.appendChild(b);});c.appendChild(info);
 d.textContent=id===G.me?"Ton joueur secret":"Joueur de "+mName(id)+(p.found?" (trouvé)":"");
 cap.textContent=id===G.me?"Réponds aux questions des autres sans dire son nom !":"Touche un joueur sur l’écran du bas.";}
@@ -730,7 +750,7 @@ var jdr=gid("jdraw"),jlast=-1;
 function jHide(){if(jdr.hidden)return;jdr.hidden=true;gvw.hidden=true;}
 function jPick(){loadPlayers().then(function(){
 if(!PLAYERS||!PLAYERS.length){closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;jdr.hidden=false;gvw.hidden=true;msg("Joueurs","Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.");gid("jclose").focus();return;}
-var P=jPools().all,i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
+var P=jPool("all"),i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
 closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;
 jTop("",{tech:i,found:false});gid("gdesc").textContent="Voici un joueur tiré au sort !";gid("gcap").textContent="Utilise les boutons de l’écran du bas.";
 jdr.hidden=false;gid("jagain").focus();});}
@@ -739,6 +759,50 @@ gid("joueursBtn").addEventListener("click",jPick);
 gid("jagain").addEventListener("click",jPick);
 gid("jclose").addEventListener("click",jCloseSolo);
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!jdr.hidden)jCloseSolo();});
+/* ---------- Jeux tirés au sort (Tech. spé. et Joueurs, solo et multi) ---------- */
+/* players.json suit l’ordre de zukan.inazuma.jp : chaque jeu commence à ces positions */
+var JB=[[0,"IE1"],[1038,"IE2"],[1687,"IE3"],[2324,"GO"],[3242,"CS"],[3665,"Galaxy"],[4052,"Ares"],[4277,"Orion"],[4471,"VR"]],JN=5460;
+var GSK="ie-jeux",GS={tech:ORD.slice(),joueur:ORD.slice()};
+try{var gss=JSON.parse(localStorage.getItem(GSK)||"null");if(gss&&typeof gss==="object")["tech","joueur"].forEach(function(m){
+var a=Array.isArray(gss[m])?ORD.filter(function(c){return gss[m].indexOf(c)>=0;}):[];if(a.length)GS[m]=a;});}catch(e){}
+function gsSave(){try{localStorage.setItem(GSK,JSON.stringify(GS));}catch(e){}}
+function gAll(m){return GS[m].length===ORD.length;}
+function gOk(m,c){return c?GS[m].indexOf(c)>=0:gAll(m);}
+function gList(m){return gAll(m)?"tous":GS[m].map(function(c){return SHORT[c];}).join(", ");}
+function tGame(i){return FA[norm(T[i][0])+"|"+T[i][1]]||"";}
+function jGame(i){if(!PLAYERS||PLAYERS.length!==JN)return "";var c="";JB.forEach(function(b){if(i>=b[0])c=b[1];});return c;}
+function tPool(){var P=POOL.filter(function(i){return gOk("tech",tGame(i));});return P.length?P:POOL;}
+/* un exemplaire par nom : la 1re version parmi les jeux cochés */
+function jPool(kind){var J=jPools(),seen={},out=[];
+PLAYERS.forEach(function(p,i){if(seen[p.k]||!gOk("joueur",jGame(i)))return;if(kind==="fam"&&J.cnt[p.k]<2)return;seen[p.k]=1;out.push(i);});
+return out.length?out:kind==="fam"?jPool("all"):J.all;}
+var sm=gid("smodal"),sbody=gid("sbody"),SM={back:null,note:"",cnt:null};
+function sCounts(){if(SM.cnt)return SM.cnt;var c={tech:{},joueur:{}},seen={};
+POOL.forEach(function(i){var g=tGame(i);if(g)c.tech[g]=(c.tech[g]||0)+1;});
+if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;});
+SM.cnt=c;return c;}
+function sOpen(){Promise.all([NP,FP,loadPlayers()]).then(function(){SM.back=document.activeElement;SM.note="";sm.hidden=false;sDraw();gid("sclose").focus();});}
+function sClose(){if(sm.hidden)return;sm.hidden=true;if(!gpg.hidden&&G.view==="group")drawG();if(SM.back&&SM.back.isConnected)SM.back.focus();}
+function sDraw(){var c=sCounts(),keep=sbody.scrollTop;sbody.textContent="";
+[["tech","Tech. spé.","technique"],["joueur","Joueurs","joueur"]].forEach(function(x){var m=x[0],sec=el("div","ssec"),h=el("h3",null,x[1]);
+var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool("all").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
+var ch=el("div","nchips");ORD.forEach(function(g,k){var on=GS[m].indexOf(g)>=0,b=el("button","nc"+(on?" s1":""),SHORT[g]);b.type="button";
+b.style.setProperty("--c",NG[4].items[k][1]);b.setAttribute("data-sg",m+"|"+g);b.setAttribute("aria-pressed",on);b.title=FULL[g];
+if(c[m][g]!=null)b.appendChild(el("small",null,String(c[m][g])));ch.appendChild(b);});sec.appendChild(ch);
+var ac=el("div","sacts"),all=el("button","nclear","Tout cocher");all.type="button";all.setAttribute("data-sa",m);ac.appendChild(all);sec.appendChild(ac);
+if(m==="joueur"&&!(PLAYERS&&PLAYERS.length===JN))sec.appendChild(el("div","nlegend","Le jeu des joueurs est inconnu pour cette version de players.json : tous les joueurs restent tirables."));
+sbody.appendChild(sec);});
+sbody.appendChild(el("div","nlegend","Touche un jeu pour l’ajouter ou le retirer du tirage au sort (solo et parties en multi lancées depuis ce téléphone)."));
+var nt=el("div","snote",SM.note);nt.setAttribute("aria-live","polite");sbody.appendChild(nt);sbody.scrollTop=keep;}
+sm.addEventListener("click",function(e){if(e.target===sm){sClose();return;}var b=e.target.closest("button");if(!b)return;SM.note="";
+if(b.id==="sclose"){sClose();return;}
+if(b.hasAttribute("data-sg")){var v=b.getAttribute("data-sg").split("|"),m=v[0],g=v[1],a=GS[m],k=a.indexOf(g);
+if(k>=0){if(a.length===1)SM.note="Garde au moins un jeu coché.";else a.splice(k,1);}else GS[m]=ORD.filter(function(c){return c===g||a.indexOf(c)>=0;});
+gsSave();sDraw();var y=sbody.querySelector('[data-sg="'+v.join("|")+'"]');if(y)y.focus();}
+else if(b.hasAttribute("data-sa")){GS[b.getAttribute("data-sa")]=ORD.slice();gsSave();sDraw();}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sm.hidden){e.stopImmediatePropagation();sClose();}},true);
+gid("dgames").addEventListener("click",sOpen);
+gid("jgames").addEventListener("click",sOpen);
 /* ---------- Bloc-note : 1 clic = vert, 2 clics = rouge, 3 clics = effacé ---------- */
 var ELC={Feu:"#ff6a3a",Forêt:"#3fbf55",Vent:"#43c0ee",Montagne:"#c99a4a",Néant:"#a56bff"};
 var NG=[
@@ -750,7 +814,7 @@ var NG=[
 var NGJ=[
 {k:"jpos",t:"Postes",items:[["Gardien","#e68a12"],["Défenseur","#1f9a3b"],["Milieu","#1c58c9"],["Attaquant","#d62b2b"]]},
 {k:"jel",t:"Éléments",items:["Feu","Forêt","Vent","Montagne"].map(function(e){return [e,ELC[e]];})},
-{k:"jsrc",t:"Série",items:[["Inazuma Eleven (1-3)","#ff6a5c"],["Inazuma GO","#58d46a"],["Ares / Orion","#6f9bff"],["Victory Road","#9d6bff"]]},
+{k:"jsrc",t:"Provenance",items:NG[4].items},
 {k:"jsex",t:"Genre",items:[["Garçon","#43c0ee"],["Fille","#ff7ab8"]]},
 {k:"jtm",t:"Rôle",items:[["Capitaine","#f4c21b"],["Personnage principal","#ff8a5c"],["Équipe adverse","#a56bff"],["Coach / autre","#9db8e8"]]}];
 function curNG(){return isJ(gMode())?NGJ:NG;}
