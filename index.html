@@ -236,6 +236,12 @@ button.irow i.gav{display:block}
       <button class="bbtn t-red" id="dclose">Fermer</button>
     </div>
   </div>
+  <div class="bdraw" id="jdraw" hidden role="group" aria-label="Actions sur le joueur"><div class="title"><i></i>Joueurs</div>
+    <div class="bbtns">
+      <button class="bbtn t-purple" id="jagain">Retirer</button>
+      <button class="bbtn t-red" id="jclose">Fermer</button>
+    </div>
+  </div>
   <div class="ipage" id="ipage" hidden role="dialog" aria-label="Infos"></div>
   <div class="ppage" id="ppage" hidden role="dialog" aria-label="Options"></div>
   <div class="ppage" id="gpage" hidden role="dialog" aria-label="Stratégie"></div>
@@ -317,7 +323,7 @@ function showMeta(name,cat){var d=INFO[norm(name)+"|"+cat],box=document.getEleme
 if(d.e)el.className="telem el-"+d.e;
 [["Élément",d.e,d.e?"el-"+d.e:""],["Mode partenaire",d.m,""],[d.kt||"Esprit Guerrier",d.k,""],["Sous-type",d.m?d.s||"Normal":"",""]].forEach(function(x){if(!x[1])return;
 var c=document.createElement("div");c.className="dm "+x[2];var a=document.createElement("small"),b=document.createElement("b");a.textContent=x[0];b.textContent=x[1];c.appendChild(a);c.appendChild(b);box.appendChild(c);});}
-function pick(){NP.then(function(){var i;do{i=POOL[Math.floor(Math.random()*POOL.length)];}while(i===last&&POOL.length>1);last=i;
+function pick(){jHide();NP.then(function(){var i;do{i=POOL[Math.floor(Math.random()*POOL.length)];}while(i===last&&POOL.length>1);last=i;
 sheet(T[i][0],T[i][1]);bdr.hidden=false;document.getElementById("dclose").focus();});}
 function sheet(n,cat){var nm=document.getElementById("dname"),tg=document.getElementById("dtag");
 nm.textContent=FR[norm(n)]||n;nm.classList.toggle("sm",nm.textContent.length>28);
@@ -370,7 +376,7 @@ ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id=
 msg("Techniques","Choisis une saison sur l’écran du bas.");}
 function showInfo(v){Promise.all([NP,IP,FP]).then(function(){build();ivw=v;draw();
 var f=v==="info"?gid("itech"):v==="tech"?ipg.querySelector('[data-s="'+isel+'"]'):gid("iback");if(f)f.focus();});}
-function openInfo(){closeProfile(true);closeStrat(true);bdr.hidden=true;ipg.hidden=false;showInfo("info");}
+function openInfo(){jHide();closeProfile(true);closeStrat(true);bdr.hidden=true;ipg.hidden=false;showInfo("info");}
 function closeInfo(){stopVid();tdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
 function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="tech")showInfo("info");else closeInfo();}
 function choose(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
@@ -425,7 +431,7 @@ ppg.innerHTML='<div class="title"><i></i>Profil</div><button class="opt" id="pba
 '<div class="pfield"><label for="psearch">Photo</label><input id="psearch" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher un joueur…"></div></div>'+
 '<div class="pres" id="pres" aria-live="polite"></div>';
 gid("pnick").value=PROF.n;runSearch();}
-function openProfile(){closeStrat(true);stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";ppg.hidden=false;pmode="opt";drawProfile();gid("pprof").focus();loadPlayers();}
+function openProfile(){jHide();closeStrat(true);stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";ppg.hidden=false;pmode="opt";drawProfile();gid("pprof").focus();loadPlayers();}
 function closeProfile(silent){ppg.hidden=true;pvw.hidden=true;ilst.hidden=true;pmode="";if(!silent)gid("optBtn").focus();}
 function backProfile(){if(pmode==="prof"||pmode==="top5"){var from=pmode;pmode="opt";drawProfile();gid(from==="top5"?"ptop":"pprof").focus();}else closeProfile();}
 gid("optBtn").addEventListener("click",openProfile);
@@ -486,7 +492,7 @@ renderTop5();
 
 /* ---------- Stratégie > Groupe multijoueur (PeerJS, sans serveur à soi) ---------- */
 var gpg=gid("gpage"),gvw=gid("gview"),GMAX=8,GPRE="iechrono-gr-",PEERJS=null;
-var G={peer:null,host:false,code:"",me:"",conns:[],conn:null,members:[],view:"menu",sel:null,err:"",tmo:0,ctx:"tech"};
+var G={peer:null,host:false,code:"",me:"",conns:[],conn:null,members:[],view:"menu",sel:null,err:"",tmo:0};
 function loadPeerJS(){if(window.Peer)return Promise.resolve();if(!PEERJS)PEERJS=new Promise(function(ok,ko){
 var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
 s.onload=function(){window.Peer?ok():ko();};s.onerror=function(){PEERJS=null;ko();};document.head.appendChild(s);});return PEERJS;}
@@ -555,9 +561,9 @@ if(G.view==="group"){ilst.hidden=true;gvw.hidden=false;gTop();
 gpg.innerHTML='<div class="title"><i></i>Groupe</div><button class="opt" id="gclose">Fermer</button><button class="opt" id="gleave">Quitter</button>';
 var band=el("button","gband");band.id="gcopy";band.type="button";band.appendChild(el("span",null,"Code"));band.appendChild(el("b",null,G.code));band.appendChild(el("span",null,"(copier)"));gpg.appendChild(band);
 var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-purple","Partie en cours › Jouer");bg.id="ggame";ctl.appendChild(bg);}
-else if(G.host){(G.ctx==="joueur"?[["gstartjf","t-red","Lancer Joueurs · Célèbres"],["gstartja","t-purple","Lancer Joueurs · Tous"]]:[["gstart","t-purple","Lancer Tech. spé."]]).forEach(function(x){
+else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs · Célèbres"],["gstartja","t-blue","Lancer Joueurs · Tous"]].forEach(function(x){
 var bs=el("button","bbtn "+x[1],x[2]);bs.id=x[0];if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);});}
-else ctl.appendChild(el("div","imsg",G.ctx==="joueur"?"L’hôte peut lancer une partie de Joueurs.":"L’hôte peut lancer une partie de Tech. spé."));gpg.appendChild(ctl);
+else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé. ou de Joueurs."));gpg.appendChild(ctl);
 var sc=el("div","iscroll"),sec=el("div","isec"),sh=el("div","ish c-Défense");sh.appendChild(el("span",null,"Joueurs"));sh.appendChild(el("span",null,G.members.length+" / "+GMAX));sec.appendChild(sh);
 G.members.forEach(function(m){var r=el("button","irow"+(m.id===G.sel?" sel":""));r.type="button";r.setAttribute("data-m",m.id);r.setAttribute("aria-pressed",m.id===G.sel);
 r.appendChild(m.i?pimg(m.i,""):el("i","gav"));if(m.i)r.lastChild.className="gav";r.appendChild(el("span","fr",m.n||"Joueur"));
@@ -572,13 +578,12 @@ if(G.view==="join"){gpg.innerHTML='<div class="title"><i></i>Rejoindre un groupe
 '<div class="gflow"><button class="bbtn t-blue" id="gjoin">Rejoindre</button></div>';
 if(err)gpg.lastChild.appendChild(el("div","imsg",err));
 msg("Rejoindre un groupe","Entre le code de 6 caractères donné par le joueur qui a créé le groupe.");return;}
-gpg.innerHTML='<div class="title"><i></i>'+(G.ctx==="joueur"?"Joueurs":"Stratégie")+'</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
-msg(G.ctx==="joueur"?"Joueurs en multi":"Jeu en multi",err||(G.ctx==="joueur"?"Chacun reçoit un joueur secret d’Inazuma Eleven.\nLes autres le devinent en posant des questions.\n\nCrée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.":"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nTon pseudo et ta photo viennent de Options › Profil."));}
-function openStrat(ctx){G.ctx=ctx==="joueur"?"joueur":"tech";gpg.setAttribute("aria-label",G.ctx==="joueur"?"Joueurs":"Stratégie");stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ivw="";closeProfile(true);
+gpg.innerHTML='<div class="title"><i></i>Stratégie</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
+msg("Jeu en multi",err||"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nJeux : Tech. spé. (deviner la technique secrète)\net Joueurs (deviner le joueur secret).\n\nTon pseudo et ta photo viennent de Options › Profil.");}
+function openStrat(){jHide();stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ivw="";closeProfile(true);
 gpg.hidden=false;if(G.view==="guess")G.view="game";if(["group","wait","game"].indexOf(G.view)<0)G.view="menu";drawG();var f=gid("gcreate")||gid("gclose");if(f)f.focus();}
-function closeStrat(silent){if(gpg.hidden)return;if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid(G.ctx==="joueur"?"joueursBtn":"stratBtn").focus();}
-gid("stratBtn").addEventListener("click",function(){openStrat("tech");});
-gid("joueursBtn").addEventListener("click",function(){openStrat("joueur");});
+function closeStrat(silent){if(gpg.hidden)return;if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid("stratBtn").focus();}
+gid("stratBtn").addEventListener("click",openStrat);
 gpg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.id==="gclose")closeStrat();
 else if(b.id==="gcreate")createGroup();
@@ -650,7 +655,7 @@ delete G.assign[id];if(g.players.length<2){G.hg=null;G.assign={};}else{g.log="Un
 function applyGame(g){var prev=G.game;G.game=g;
 if(!g){nClose();G.gt=null;G.gsel=null;if(prev&&(G.view==="game"||G.view==="guess")){G.view="group";G.flash="";if(!gpg.hidden)drawG();}else if(!gpg.hidden&&G.view==="group")drawG();return;}
 if(!prev||prev.round!==g.round){G.notes={};nClose();G.gt=null;G.gsel=G.me;G.flash="";G.view="game";G.shown="";
-if(gpg.hidden||G.ctx!==g.mode)openStrat(g.mode);else drawG();return;}
+if(gpg.hidden)openStrat();else drawG();return;}
 if(G.gt&&g.list.some(function(p){return p.id===G.gt&&p.found;})){G.gt=null;if(G.view==="guess")G.view="game";}
 if(!gpg.hidden&&(G.view==="game"||G.view==="guess"||G.view==="group"))drawG();}
 function gInGame(){return !!(G.game&&G.game.list.some(function(p){return p.id===G.me;}));}
@@ -720,6 +725,20 @@ if(G.host){var b=el("button","bbtn "+(g.over?"t-blue":"t-red"),g.over?"Nouvelle 
 if(g.over||!gInGame()){var b2=el("button","bbtn t-green","Retour au groupe");b2.id="gtogroup";ctl.appendChild(b2);}
 if(ctl.firstChild)sc.appendChild(ctl);gpg.appendChild(sc);}
 gpg.addEventListener("input",function(e){if(e.target.id==="gq"){G.q=e.target.value;clearTimeout(ptimer);ptimer=setTimeout(gSearch,150);}});
+/* ---------- Joueurs (solo) : un joueur tiré au sort, comme Tech. spé. ---------- */
+var jdr=gid("jdraw"),jlast=-1;
+function jHide(){if(jdr.hidden)return;jdr.hidden=true;gvw.hidden=true;}
+function jPick(){loadPlayers().then(function(){
+if(!PLAYERS||!PLAYERS.length){closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;jdr.hidden=false;gvw.hidden=true;msg("Joueurs","Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.");gid("jclose").focus();return;}
+var P=jPools().all,i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
+closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;
+jTop("",{tech:i,found:false});gid("gdesc").textContent="Voici un joueur tiré au sort !";gid("gcap").textContent="Utilise les boutons de l’écran du bas.";
+jdr.hidden=false;gid("jagain").focus();});}
+function jCloseSolo(){jdr.hidden=true;gvw.hidden=true;ilst.hidden=true;gid("joueursBtn").focus();}
+gid("joueursBtn").addEventListener("click",jPick);
+gid("jagain").addEventListener("click",jPick);
+gid("jclose").addEventListener("click",jCloseSolo);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!jdr.hidden)jCloseSolo();});
 /* ---------- Bloc-note : 1 clic = vert, 2 clics = rouge, 3 clics = effacé ---------- */
 var ELC={Feu:"#ff6a3a",Forêt:"#3fbf55",Vent:"#43c0ee",Montagne:"#c99a4a",Néant:"#a56bff"};
 var NG=[
