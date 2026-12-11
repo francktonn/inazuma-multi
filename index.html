@@ -385,25 +385,51 @@ r.appendChild(el("span","fr",t.fr||t.n));if(t.fr&&t.fr!==t.n)r.appendChild(el("s
 scr.appendChild(sec);});
 if(!scr.firstChild)scr.appendChild(el("div","imsg","Aucune technique pour cette saison (first-appearance.json manquant ?)."));
 ipg.appendChild(scr);}
-function draw(){
+function draw(){gvw.hidden=true;
+if(ivw==="jseason"){seasonPageJ();var nj=jTotal(jsel);msg(FULL[jsel],nj<0?"Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.":nj+" joueurs.\nChoisis-en un sur l’écran du bas pour voir sa fiche.");return;}
+if(ivw==="jtech"){var jt=ORD.map(function(c,i){var n=jTotal(c);return '<button class="tile '+TCLS[i]+'" data-js="'+c+'"><b class="cnt">'+(n<0?"?":n)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
+ipg.classList.remove("season");ipg.innerHTML='<div class="title"><i></i>Joueurs</div><button class="opt" id="iback">Retour</button><div class="grid">'+jt+'</div>';
+msg("Joueurs","Choisis une saison sur l’écran du bas.");return;}
 if(ivw==="season"){seasonPage();msg(FULL[isel],total(isel)+" techniques.\nChoisis-en une sur l’écran du bas pour voir ses infos et sa vidéo.");return;}
 ipg.classList.remove("season");
-if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button></div>';
-msg("Infos","Choisis une rubrique sur l’écran du bas.\nTechniques : toutes les techniques spéciales, saison par saison.");return;}
+if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button><button class="tile t-red" id="ijou"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ff3b2e" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="16" r="2.6" fill="#fff"/><circle cx="26" cy="16" r="2.6" fill="#fff"/><path d="M12 24q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Joueurs</span></button></div>';
+msg("Infos","Choisis une rubrique sur l’écran du bas.\nTechniques : toutes les techniques spéciales, saison par saison.\nJoueurs : tous les joueurs, saison par saison.");return;}
 var tiles=ORD.map(function(c,i){return '<button class="tile '+TCLS[i]+'" data-s="'+c+'"><b class="cnt">'+total(c)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
 ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id="iback">Retour</button><div class="grid">'+tiles+'</div>';
 msg("Techniques","Choisis une saison sur l’écran du bas.");}
-function showInfo(v){Promise.all([NP,IP,FP]).then(function(){build();ivw=v;draw();
-var f=v==="info"?gid("itech"):v==="tech"?ipg.querySelector('[data-s="'+isel+'"]'):gid("iback");if(f)f.focus();});}
+function showInfo(v){Promise.all([NP,IP,FP,v==="jtech"||v==="jseason"?loadPlayers():null]).then(function(){build();ivw=v;draw();
+var f=v==="info"?gid("itech"):v==="tech"?ipg.querySelector('[data-s="'+isel+'"]'):v==="jtech"?ipg.querySelector('[data-js="'+jsel+'"]'):gid("iback");if(f)f.focus();});}
 function openInfo(){jHide();closeProfile(true);closeStrat(true);bdr.hidden=true;ipg.hidden=false;showInfo("info");}
-function closeInfo(){stopVid();tdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
-function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="tech")showInfo("info");else closeInfo();}
+function closeInfo(){stopVid();tdr.hidden=true;gvw.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";gid("infoBtn").focus();}
+function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="jseason")showInfo("jtech");else if(ivw==="tech"||ivw==="jtech")showInfo("info");else closeInfo();}
+/* ---------- Infos > Joueurs : liste par saison ---------- */
+var jsel="IE1",BYJ=null,JPOS=[["GK","Gardiens","c-Gardien"],["DF","Défenseurs","c-Défense"],["MF","Milieux","c-Dribble"],["FW","Attaquants","c-Tir"],["","Autres","c-Dribble"]];
+function buildJ(){if(BYJ)return BYJ;if(!PLAYERS||PLAYERS.length!==JN)return null;BYJ={};var seen={};
+PLAYERS.forEach(function(p,i){var c=jGame(i),k=c+"|"+p.k;if(!c||seen[k])return;seen[k]=1;var b=BYJ[c]=BYJ[c]||{};(b[p.p]=b[p.p]||[]).push(i);});
+Object.keys(BYJ).forEach(function(c){Object.keys(BYJ[c]).forEach(function(g){BYJ[c][g].sort(function(a,b){return PLAYERS[a].n.localeCompare(PLAYERS[b].n,"fr");});});});return BYJ;}
+function jTotal(c){var B=buildJ();if(!B)return -1;var n=0;Object.keys(B[c]||{}).forEach(function(g){n+=B[c][g].length;});return n;}
+function seasonPageJ(){ipg.classList.add("season");
+ipg.innerHTML='<div class="title"><i></i>'+SHORT[jsel]+' · Joueurs</div><button class="opt" id="iback">Retour</button>';
+var scr=el("div","iscroll"),B=buildJ();
+if(B)JPOS.forEach(function(g){var arr=(B[jsel]||{})[g[0]];if(!arr||!arr.length)return;
+var sec=el("div","isec"),sh=el("div","ish "+g[2]);sh.appendChild(el("span",null,g[1]));sh.appendChild(el("span",null,String(arr.length)));sec.appendChild(sh);
+arr.forEach(function(i){var p=PLAYERS[i],r=el("button","irow");r.type="button";r.setAttribute("data-pi",i);
+var im=pimg(p.i,"",true);im.className="gav";r.appendChild(im);r.appendChild(el("span","fr",p.n));
+if(p.e)r.appendChild(el("i","ied el-"+p.e));sec.appendChild(r);});scr.appendChild(sec);});
+if(!scr.firstChild)scr.appendChild(el("div","imsg",B?"Aucun joueur pour cette saison.":"Liste des joueurs introuvable (players.json manquant ?)."));
+ipg.appendChild(scr);}
+function chooseJ(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
+var i=+b.getAttribute("data-pi");jTop("",{tech:i,found:false});
+gid("gdesc").textContent="Présent dans "+(FULL[jGame(i)]||"?");gid("gcap").textContent="Choisis un autre joueur sur l’écran du bas.";}
 function choose(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
 ilst.hidden=true;sheet(b.getAttribute("data-n"),b.getAttribute("data-c"));gid("ireplay").hidden=rw.hidden;}
 gid("infoBtn").addEventListener("click",openInfo);
 ipg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.id==="iback")goBack();
 else if(b.id==="itech")showInfo("tech");
+else if(b.id==="ijou")showInfo("jtech");
+else if(b.hasAttribute("data-js")){jsel=b.getAttribute("data-js");showInfo("jseason");}
+else if(b.hasAttribute("data-pi"))chooseJ(b);
 else if(b.id==="ireplay")rw.click();
 else if(b.hasAttribute("data-s")){isel=b.getAttribute("data-s");showInfo("season");}
 else if(b.hasAttribute("data-n"))choose(b);});
