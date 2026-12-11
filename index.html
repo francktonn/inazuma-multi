@@ -276,7 +276,7 @@ document.getElementById("techBtn").addEventListener("click",pick);
 document.getElementById("dagain").addEventListener("click",pick);
 document.getElementById("dclose").addEventListener("click",closeDraw);
 rw.addEventListener("click",function(){dv.currentTime=0;var pr=dv.play();if(pr&&pr.catch)pr.catch(function(){});});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tdr.hidden&&ipg.hidden)closeDraw();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!tdr.hidden&&ipg.hidden&&gpg.hidden)closeDraw();});
 
 /* ---------- page Infos > Techniques ---------- */
 var ipg=document.getElementById("ipage"),ilst=document.getElementById("ilist"),ivw="",isel="IE1",BY=null;
@@ -394,17 +394,18 @@ s.onload=function(){window.Peer?ok():ko();};s.onerror=function(){PEERJS=null;ko(
 function genCode(){var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="",r=new Uint32Array(6);crypto.getRandomValues(r);for(var k=0;k<6;k++)c+=A[r[k]%A.length];return c;}
 function myCard(){return {n:PROF.n,i:PROF.p?PROF.p.i:"",pn:PROF.p?PROF.p.n:""};}
 function cleanM(m,id,host){m=m||{};return {id:String(id||m.id||""),n:String(m.n||"").slice(0,16),i:okUrl(m.i)?m.i:"",pn:String(m.pn||"").slice(0,60),host:!!(host!=null?host:m.host)};}
-function gReset(){clearTimeout(G.tmo);var p=G.peer;G.peer=null;G.host=false;G.code="";G.me="";G.conns=[];G.conn=null;G.members=[];G.sel=null;
+function gReset(){clearTimeout(G.tmo);var p=G.peer;G.peer=null;G.host=false;G.code="";G.me="";G.conns=[];G.conn=null;G.members=[];G.sel=null;G.game=null;G.assign={};G.gt=null;G.gsel=null;G.flash="";
 if(p)try{p.destroy();}catch(e){}}
 function gFail(text,view){gReset();G.view=view||"menu";G.err=text;if(!gpg.hidden)drawG();}
 function gRefresh(){if(G.sel&&!G.members.some(function(m){return m.id===G.sel;}))G.sel=null;if(!gpg.hidden&&G.view==="group")drawG();}
 /* hôte */
 function gBroadcast(){var list=G.members.slice(0,GMAX);G.conns.forEach(function(c){if(c.open)try{c.send({t:"members",code:G.code,list:list});}catch(e){}});gRefresh();}
 function gHostConn(c){c.on("data",function(d){if(!d||typeof d!=="object")return;
+if(d.t==="guess"){var ok=hostGuess(c.peer,String(d.target||""),d.tech);try{c.send({t:"guessres",ok:ok,target:String(d.target||"")});}catch(e){}return;}
 if(d.t==="hello"||d.t==="profile"){var known=G.conns.indexOf(c)>=0;
 if(!known){if(G.members.length>=GMAX){try{c.send({t:"full"});}catch(e){}setTimeout(function(){c.close();},300);return;}G.conns.push(c);}
 var m=cleanM(d.p,c.peer,false),k=-1;G.members.forEach(function(x,j){if(x.id===m.id)k=j;});if(k>=0)G.members[k]=m;else G.members.push(m);gBroadcast();}});
-c.on("close",function(){G.conns=G.conns.filter(function(x){return x!==c;});G.members=G.members.filter(function(x){return x.id!==c.peer;});gBroadcast();});}
+c.on("close",function(){G.conns=G.conns.filter(function(x){return x!==c;});G.members=G.members.filter(function(x){return x.id!==c.peer;});gBroadcast();gDropPlayer(c.peer);});}
 function createGroup(tries){tries=tries||0;gReset();G.view="wait";G.err="";drawG();
 loadPeerJS().then(function(){var code=genCode(),p=new Peer(GPRE+code.toLowerCase());G.peer=p;
 p.on("open",function(id){if(G.peer!==p)return;G.host=true;G.code=code;G.me=id;G.members=[cleanM(myCard(),id,true)];G.view="group";drawG();});
@@ -422,6 +423,8 @@ G.tmo=setTimeout(function(){if(G.peer===p&&!G.code)gFail("Pas de réponse du gro
 p.on("open",function(id){if(G.peer!==p)return;G.me=id;var c=p.connect(GPRE+code.toLowerCase(),{reliable:true});G.conn=c;
 c.on("open",function(){try{c.send({t:"hello",p:myCard()});}catch(e){}});
 c.on("data",function(d){if(G.peer!==p||!d||typeof d!=="object")return;
+if(d.t==="game"){applyGame(d.g?cleanGame(d.g):null);return;}
+if(d.t==="guessres"){gGuessRes(!!d.ok,String(d.target||""));return;}
 if(d.t==="full"){gFail("Ce groupe est complet ("+GMAX+" joueurs maximum).","join");return;}
 if(d.t==="members"&&Array.isArray(d.list)){clearTimeout(G.tmo);G.code=code;
 G.members=d.list.slice(0,GMAX).map(function(m){return cleanM(m);});if(G.view!=="group"){G.view="group";G.sel=null;drawG();}else gRefresh();}});
@@ -447,9 +450,14 @@ box.appendChild(el("small",null,G.host?"Donne ce code à l’autre joueur : il l
 d.textContent=G.members.length+" joueur"+(G.members.length>1?"s":"")+" dans le groupe"+(G.host?" · garde cette page ouverte":"");
 cap.textContent="Touche le pseudo d’un joueur pour voir son profil.";}
 function drawG(){gpg.textContent="";var err=G.err;G.err="";
+if(G.view==="game"||G.view==="guess"){if(G.game){drawGame();return;}G.view="group";}
+tdr.hidden=true;stopVid();
 if(G.view==="group"){ilst.hidden=true;gvw.hidden=false;gTop();
 gpg.innerHTML='<div class="title"><i></i>Groupe</div><button class="opt" id="gclose">Fermer</button><button class="opt" id="gleave">Quitter</button>';
 var band=el("button","gband");band.id="gcopy";band.type="button";band.appendChild(el("span",null,"Code"));band.appendChild(el("b",null,G.code));band.appendChild(el("span",null,"(copier)"));gpg.appendChild(band);
+var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-purple","Partie en cours › Jouer");bg.id="ggame";ctl.appendChild(bg);}
+else if(G.host){var bs=el("button","bbtn t-purple","Lancer Tech. spé.");bs.id="gstart";if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);}
+else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé."));gpg.appendChild(ctl);
 var sc=el("div","iscroll"),sec=el("div","isec"),sh=el("div","ish c-Défense");sh.appendChild(el("span",null,"Joueurs"));sh.appendChild(el("span",null,G.members.length+" / "+GMAX));sec.appendChild(sh);
 G.members.forEach(function(m){var r=el("button","irow"+(m.id===G.sel?" sel":""));r.type="button";r.setAttribute("data-m",m.id);r.setAttribute("aria-pressed",m.id===G.sel);
 r.appendChild(m.i?pimg(m.i,""):el("i","gav"));if(m.i)r.lastChild.className="gav";r.appendChild(el("span","fr",m.n||"Joueur"));
@@ -467,8 +475,8 @@ msg("Rejoindre un groupe","Entre le code de 6 caractères donné par le joueur q
 gpg.innerHTML='<div class="title"><i></i>Stratégie</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
 msg("Jeu en multi",err||"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nTon pseudo et ta photo viennent de Options › Profil.");}
 function openStrat(){stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ivw="";closeProfile(true);
-gpg.hidden=false;if(G.view!=="group"&&G.view!=="wait")G.view="menu";drawG();var f=gid("gcreate")||gid("gclose");if(f)f.focus();}
-function closeStrat(silent){if(gpg.hidden)return;gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;if(!silent)gid("stratBtn").focus();}
+gpg.hidden=false;if(G.view==="guess")G.view="game";if(["group","wait","game"].indexOf(G.view)<0)G.view="menu";drawG();var f=gid("gcreate")||gid("gclose");if(f)f.focus();}
+function closeStrat(silent){if(gpg.hidden)return;if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid("stratBtn").focus();}
 gid("stratBtn").addEventListener("click",openStrat);
 gpg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.id==="gclose")closeStrat();
@@ -478,11 +486,102 @@ else if(b.id==="gjoin")joinGroup();
 else if(b.id==="gback"){G.view="menu";drawG();gid("gjoinmenu").focus();}
 else if(b.id==="gcancel"){gReset();G.view="menu";drawG();}
 else if(b.id==="gleave")leaveGroup();
+else if(b.id==="gstart")hostStart();
+else if(b.id==="gstop")hostStop();
+else if(b.id==="ggame"){G.view="game";drawG();}
+else if(b.id==="gtogroup"){G.view="group";G.sel=null;drawG();}
+else if(b.id==="grew")rw.click();
+else if(b.id==="gguessback"){G.view="game";G.gt=null;drawG();}
+else if(b.hasAttribute("data-p"))gTapPlayer(b.getAttribute("data-p"));
+else if(b.hasAttribute("data-t"))gGuess(+b.getAttribute("data-t"));
 else if(b.id==="gcopy"){try{navigator.clipboard.writeText(G.code).then(function(){var s=b.lastChild;s.textContent="(copié !)";});}catch(x){}}
 else if(b.hasAttribute("data-m")){G.sel=b.getAttribute("data-m");drawG();var r=gpg.querySelector('[data-m="'+G.sel+'"]');if(r)r.focus();}});
 gpg.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="gcodein"){e.preventDefault();joinGroup();}});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape"||gpg.hidden)return;
-if(G.view==="join"){G.view="menu";drawG();}else if(G.view==="group"&&G.sel){G.sel=null;drawG();}else closeStrat();});
+if(G.view==="join"){G.view="menu";drawG();}else if(G.view==="guess"){G.view="game";G.gt=null;drawG();}else if(G.view==="group"&&G.sel){G.sel=null;drawG();}else closeStrat();});
+/* ---------- Tech. spé. en multi : chacun voit SA technique, les autres la devinent à l’oral ---------- */
+function vIdx(x){return typeof x==="number"&&x%1===0&&x>=0&&x<T.length?x:-1;}
+function tLabel(i){return i>=0?(FR[norm(T[i][0])]||T[i][0]):"?";}
+function mName(id){var n="Joueur";G.members.forEach(function(m){if(m.id===id)n=m.n||"Joueur";});return n;}
+function mOf(id){var r=null;G.members.forEach(function(m){if(m.id===id)r=m;});return r;}
+function cleanGame(g){return {round:+g.round||0,over:!!g.over,winner:String(g.winner||""),log:String(g.log||"").slice(0,160),mine:vIdx(g.mine),
+list:(Array.isArray(g.list)?g.list:[]).slice(0,GMAX).map(function(p){p=p||{};return {id:String(p.id||""),found:!!p.found,by:String(p.by||""),tech:vIdx(p.tech)};})};}
+/* hôte */
+function gState(forId){var g=G.hg;return {round:g.round,over:g.over,winner:g.winner,log:g.log,mine:G.assign[forId]!=null?G.assign[forId]:-1,
+list:g.players.map(function(p){return {id:p.id,found:p.found,by:p.by,tech:(p.found||g.over||p.id===forId)?G.assign[p.id]:-1};})};}
+function gGameBroadcast(){if(!G.host)return;var g=G.hg;
+G.conns.forEach(function(c){if(c.open)try{c.send({t:"game",g:g?gState(c.peer):null});}catch(e){}});applyGame(g?gState(G.me):null);}
+function hostStart(){if(!G.host||G.members.length<2)return;NP.then(function(){
+var used={},ids=G.members.map(function(m){return m.id;});G.assign={};
+ids.forEach(function(id){var i,k=0;do{i=POOL[Math.floor(Math.random()*POOL.length)];k++;}while(used[norm(T[i][0])]&&k<500);used[norm(T[i][0])]=1;G.assign[id]=i;});
+G.rnd=(G.rnd||0)+1;G.hg={round:G.rnd,over:false,winner:"",log:"La partie commence ! Posez vos questions chacun votre tour.",players:ids.map(function(id){return {id:id,found:false,by:""};})};
+gGameBroadcast();});}
+function hostStop(){if(!G.host)return;G.hg=null;G.assign={};gGameBroadcast();}
+function gCheckEnd(){var g=G.hg,left=g.players.filter(function(p){return !p.found;});
+if(!g.over&&left.length<=1){g.over=true;g.winner=left.length?left[0].id:"";
+g.log+=" Fin de partie !"+(left.length?" "+mName(left[0].id)+" gagne : sa technique n’a pas été trouvée.":"");}}
+function hostGuess(from,target,idx){var g=G.hg;if(!g||g.over||from===target)return false;
+var me=null,p=null;g.players.forEach(function(x){if(x.id===from)me=x;if(x.id===target)p=x;});
+if(!me||!p||p.found)return false;idx=vIdx(idx);
+var ok=idx>=0&&norm(T[idx][0])===norm(T[G.assign[target]][0]);
+if(ok){p.found=true;p.by=from;g.log=mName(from)+" a trouvé la technique de "+mName(target)+" : "+tLabel(G.assign[target])+" !";gCheckEnd();gGameBroadcast();}
+return ok;}
+function gDropPlayer(id){var g=G.hg;if(!g)return;var n=g.players.length;g.players=g.players.filter(function(p){return p.id!==id;});if(g.players.length===n)return;
+delete G.assign[id];if(g.players.length<2){G.hg=null;G.assign={};}else{g.log="Un joueur a quitté la partie.";gCheckEnd();}gGameBroadcast();}
+/* tous */
+function applyGame(g){var prev=G.game;G.game=g;
+if(!g){G.gt=null;G.gsel=null;if(prev&&(G.view==="game"||G.view==="guess")){G.view="group";G.flash="";if(!gpg.hidden)drawG();}else if(!gpg.hidden&&G.view==="group")drawG();return;}
+if(!prev||prev.round!==g.round){G.gt=null;G.gsel=G.me;G.flash="";G.view="game";if(gpg.hidden)openStrat();else drawG();return;}
+if(G.gt&&g.list.some(function(p){return p.id===G.gt&&p.found;})){G.gt=null;if(G.view==="guess")G.view="game";}
+if(!gpg.hidden&&(G.view==="game"||G.view==="guess"||G.view==="group"))drawG();}
+function gInGame(){return !!(G.game&&G.game.list.some(function(p){return p.id===G.me;}));}
+function gTapPlayer(id){var g=G.game;if(!g)return;var p=null;g.list.forEach(function(x){if(x.id===id)p=x;});if(!p)return;
+if(id!==G.me&&!p.found&&!g.over&&gInGame()){G.gt=id;G.q="";G.view="guess";G.flash="";drawG();var q=gid("gq");if(q)q.focus();return;}
+G.gsel=id;drawG();}
+function gGuess(i){if(!G.gt||!G.game)return;var target=G.gt;
+if(G.host){gGuessRes(hostGuess(G.me,target,i),target);return;}
+if(G.conn&&G.conn.open)try{G.conn.send({t:"guess",target:target,tech:i});}catch(e){}G.flash="Réponse envoyée…";drawG();}
+function gGuessRes(ok,target){if(ok){G.flash="Bravo, c’est la bonne technique !";G.gsel=target;if(G.view==="guess")G.view="game";}
+else G.flash="Raté ! Ce n’est pas la technique de "+mName(target)+".";if(!gpg.hidden)drawG();}
+var GIDX=null;
+function gIndex(){if(GIDX)return GIDX;var seen={};GIDX=[];T.forEach(function(t,i){var k=norm(t[0]);if(seen[k])return;seen[k]=1;var fr=FR[k]||"";
+GIDX.push({i:i,fr:fr||t[0],en:fr&&fr!==t[0]?t[0]:"",c:t[1],k:deacc((fr||"")+" "+t[0])});});
+GIDX.sort(function(a,b){return a.fr.localeCompare(b.fr,"fr");});return GIDX;}
+function gSearch(){var box=gid("gres"),q=gid("gq");if(!box||!q)return;box.textContent="";var v=deacc(q.value.trim());
+if(v.length<2){box.appendChild(el("div","imsg","Tape au moins 2 lettres du nom de la technique (français ou anglais)."));return;}
+var terms=v.split(/\s+/),hits=gIndex().filter(function(t){return terms.every(function(w){return t.k.indexOf(w)>=0;});});
+if(!hits.length){box.appendChild(el("div","imsg","Aucune technique ne correspond."));return;}
+hits.slice(0,40).forEach(function(t){var r=el("button","irow");r.type="button";r.setAttribute("data-t",t.i);
+r.appendChild(el("i","ied"+(INFO[norm(T[t.i][0])+"|"+t.c]&&INFO[norm(T[t.i][0])+"|"+t.c].e?" el-"+INFO[norm(T[t.i][0])+"|"+t.c].e:"")));
+r.appendChild(el("span","fr",t.fr));if(t.en)r.appendChild(el("span","en",t.en));box.appendChild(r);});
+if(hits.length>40)box.appendChild(el("div","imsg",hits.length+" résultats : précise ta recherche."));}
+function gGameTop(){var g=G.game,id=G.gsel||G.me,p=null;g.list.forEach(function(x){if(x.id===id)p=x;});
+if(!p||p.tech<0){if(gInGame()&&g.mine>=0){id=G.me;p={id:G.me,tech:g.mine};}else p=null;}
+if(!p){stopVid();tdr.hidden=true;gvw.hidden=true;msg("Tech. spé. en multi","Une partie est en cours.\nTu pourras jouer à la prochaine !");return;}
+gvw.hidden=true;ilst.hidden=true;var key=id+":"+p.tech;if(tdr.hidden||G.shown!==key){G.shown=key;sheet(T[p.tech][0],T[p.tech][1]);}
+document.querySelector(".tcap").textContent=id===G.me?"Ta technique : réponds aux questions des autres sans la dire !":"Technique de "+mName(id)+(p.found?" (trouvée)":"");}
+function drawGame(){var g=G.game;gpg.textContent="";
+if(G.view==="guess"){var tg=mOf(G.gt);
+gpg.innerHTML='<div class="title"><i></i></div><button class="opt" id="gguessback">Retour</button>'+
+'<div class="pform"><div class="pfield"><label for="gq">Technique</label><input id="gq" type="search" autocomplete="off" spellcheck="false" placeholder="Nom de la technique…"></div></div><div class="pres" id="gres" style="display:block"></div>';
+gpg.firstChild.appendChild(document.createTextNode("Deviner · "+(tg?tg.n||"Joueur":"Joueur")));
+if(G.flash){var f=el("div","imsg",G.flash);f.style.marginTop="calc(var(--u)*5)";gpg.insertBefore(f,gid("gres"));}
+var gq=gid("gq");gq.value=G.q||"";gGameTop();gSearch();return;}
+gpg.innerHTML='<div class="title"><i></i>Tech. spé. multi</div><button class="opt" id="gclose">Fermer</button>';
+gGameTop();if(!rw.hidden&&!tdr.hidden){var rb=el("button","opt","Revoir");rb.id="grew";rb.style.right="calc(var(--u)*78)";gpg.appendChild(rb);}
+var sc=el("div","iscroll");
+var info=el("div","imsg",(G.flash?G.flash+"\n":"")+g.log);info.style.whiteSpace="pre-line";info.style.marginBottom="calc(var(--u)*6)";sc.appendChild(info);
+var sec=el("div","isec"),left=g.list.filter(function(p){return !p.found;}).length,sh=el("div","ish c-Tir");
+sh.appendChild(el("span",null,g.over?"Résultats":"Touche un joueur pour deviner"));sh.appendChild(el("span",null,g.over?"":left+" à trouver"));sec.appendChild(sh);
+g.list.forEach(function(p){var m=mOf(p.id)||{n:"Joueur",i:""},r=el("button","irow"+(p.id===G.gsel?" sel":""));r.type="button";r.setAttribute("data-p",p.id);
+r.appendChild(m.i?pimg(m.i,""):el("i","gav"));if(m.i)r.lastChild.className="gav";r.appendChild(el("span","fr",(m.n||"Joueur")+(p.id===G.me?" (toi)":"")));
+var st=p.found?"✓ "+tLabel(p.tech)+" · par "+mName(p.by):g.over?(p.id===g.winner?"Vainqueur · ":"")+tLabel(p.tech):p.id===G.me?"Ta technique":"À deviner";
+r.appendChild(el("span","en",st));sec.appendChild(r);});
+sc.appendChild(sec);var ctl=el("div","gflow");ctl.style.padding="0";
+if(G.host){var b=el("button","bbtn "+(g.over?"t-blue":"t-red"),g.over?"Nouvelle partie":"Arrêter la partie");b.id=g.over?"gstart":"gstop";ctl.appendChild(b);}
+if(g.over||!gInGame()){var b2=el("button","bbtn t-green","Retour au groupe");b2.id="gtogroup";ctl.appendChild(b2);}
+if(ctl.firstChild)sc.appendChild(ctl);gpg.appendChild(sc);}
+gpg.addEventListener("input",function(e){if(e.target.id==="gq"){G.q=e.target.value;clearTimeout(ptimer);ptimer=setTimeout(gSearch,150);}});
 window.addEventListener("pagehide",function(){if(G.peer)try{G.peer.destroy();}catch(e){}});
 </script>
 </body>
