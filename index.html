@@ -148,7 +148,7 @@ button.irow.sel .en{color:#fff}
 .pav{flex:none;width:calc(var(--u)*146);height:100%;display:grid;place-items:center;background:#050b1c;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*3);overflow:hidden}
 .pav:empty:before{content:"Aucune photo";color:#888;font-size:calc(var(--u)*11);font-weight:400}
 .pav img{width:100%;height:100%;object-fit:contain}
-.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*10)}
+.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2)}
 .pinfo .dm b{color:#c9e86a}
 /* ---------- Stratégie > Groupe multi ---------- */
 .gflow{flex:none;display:grid;gap:calc(var(--u)*7);padding:calc(var(--u)*8) calc(var(--u)*14) 0}
@@ -453,7 +453,8 @@ function loadPlayers(){if(!PLP)PLP=fetch("players.json").then(function(r){return
 if(Array.isArray(j))j.forEach(function(x){if(Array.isArray(x))L.push([x[0],x[1],x[2],x[3]]);else if(x&&typeof x==="object")L.push([x.n||x.name,x.i||x.img||x.image,x.p||x.pos,x.e||x.el]);});
 else if(j&&typeof j==="object")Object.keys(j).forEach(function(k){L.push([k,j[k]]);});
 PLAYERS=L.filter(function(x){return x[0]&&okUrl(x[1]);}).map(function(x){return {n:String(x[0]),i:x[1],p:POSFR[x[2]]?x[2]:"",e:elFR(x[3]),k:deacc(x[0])};});
-}).catch(function(){PLAYERS=[];});return PLP;}
+}).catch(function(){PLAYERS=[];}).then(function(){return fetch("teams.json").then(function(r){return r.ok?r.json():{};}).then(function(j){TM=j&&typeof j==="object"?j:{};}).catch(function(){});});return PLP;}
+var TM={};function teamOf(pl,g){var t=pl&&TM[pl.k];if(!t)return"Inconnue";if(typeof t==="string")return t;return t[g]||t._||"Inconnue";}
 function pmsg(box,text){var m=el("div","imsg",text);m.style.whiteSpace="pre-line";box.appendChild(m);}
 function runSearch(){var box=gid("pres"),inp=gid("psearch");if(!box||!inp)return;box.textContent="";
 if(!PLAYERS){pmsg(box,"Chargement des joueurs…");loadPlayers().then(runSearch);return;}
@@ -737,7 +738,7 @@ if(hits.length>60)pmsg(box,hits.length+" résultats : seuls les 60 premiers sont
 function jTop(id,p){var pl=PLAYERS&&PLAYERS[p.tech];stopVid();tdr.hidden=true;ilst.hidden=true;gvw.hidden=false;
 var t=gid("gtitle"),c=gid("gcard"),d=gid("gdesc"),cap=gid("gcap");c.textContent="";
 t.textContent=pl?pl.n:"Joueur ?";var av=el("div","pav");if(pl)av.appendChild(pimg(pl.i,pl.n));c.appendChild(av);
-var info=el("div","pinfo");[["Poste",pl&&POSNAME[pl.p]||"?"],["Élément",pl&&pl.e||"?",pl&&pl.e?"el-"+pl.e:""],["Jeu",SHORT[jGame(p.tech)]||"?"]].forEach(function(x){
+var info=el("div","pinfo");[["Poste",pl&&POSNAME[pl.p]||"?"],["Élément",pl&&pl.e||"?",pl&&pl.e?"el-"+pl.e:""],["Jeu",SHORT[jGame(p.tech)]||"?"],["Équipe",teamOf(pl,jGame(p.tech))]].forEach(function(x){
 var b=el("div","dm "+(x[2]||""));b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));info.appendChild(b);});c.appendChild(info);
 d.textContent=id===G.me?"Ton joueur secret":"Joueur de "+mName(id)+(p.found?" (trouvé)":"");
 cap.textContent=id===G.me?"Réponds aux questions des autres sans dire son nom !":"Touche un joueur sur l’écran du bas.";}
