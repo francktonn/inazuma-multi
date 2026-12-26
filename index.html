@@ -327,7 +327,7 @@ function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="jseason")sho
 /* ---------- Infos > Joueurs : liste par saison ---------- */
 var jsel="IE1",BYJ=null,JPOS=[["GK","Gardiens","c-Gardien"],["DF","Défenseurs","c-Défense"],["MF","Milieux","c-Dribble"],["FW","Attaquants","c-Tir"],["","Autres","c-Dribble"]];
 function buildJ(){if(BYJ)return BYJ;if(!PLAYERS||PLAYERS.length!==JN)return null;BYJ={};var seen={};
-PLAYERS.forEach(function(p,i){var c=jGame(i),k=c+"|"+p.k;if(!c||seen[k]||jPools().cnt[p.k]<2)return;seen[k]=1;var b=BYJ[c]=BYJ[c]||{};(b[p.p]=b[p.p]||[]).push(i);});
+PLAYERS.forEach(function(p,i){var c=jGame(i),k=c+"|"+p.k;if(!c||seen[k]||FAMOUS.indexOf(p.k)<0)return;seen[k]=1;var b=BYJ[c]=BYJ[c]||{};(b[p.p]=b[p.p]||[]).push(i);});
 Object.keys(BYJ).forEach(function(c){Object.keys(BYJ[c]).forEach(function(g){BYJ[c][g].sort(function(a,b){return PLAYERS[a].n.localeCompare(PLAYERS[b].n,"fr");});});});return BYJ;}
 function jTotal(c){var B=buildJ();if(!B)return -1;var n=0;Object.keys(B[c]||{}).forEach(function(g){n+=B[c][g].length;});return n;}
 function seasonPageJ(){ipg.classList.add("season");
@@ -551,10 +551,12 @@ function mName(id){var n="Joueur";G.members.forEach(function(m){if(m.id===id)n=m
 function mOf(id){var r=null;G.members.forEach(function(m){if(m.id===id)r=m;});return r;}
 function cleanGame(g){var md=isJ(g.mode)?"joueur":"tech";return {mode:md,round:+g.round||0,over:!!g.over,winner:String(g.winner||""),log:String(g.log||"").slice(0,300),mine:vIdx(g.mine,md),
 list:(Array.isArray(g.list)?g.list:[]).slice(0,GMAX).map(function(p){p=p||{};return {id:String(p.id||""),found:!!p.found,by:String(p.by||""),tech:vIdx(p.tech,md)};})};}
-/* Joueurs : un seul exemplaire par nom ; « Célèbres » = joueurs présents dans plusieurs jeux */
+/* Joueurs : un seul exemplaire par nom ; « Célèbres » = la liste FAMOUS ci-dessous */
+/* liste des joueurs célèbres, choisie à la main selon leur popularité */
+var FAMOUS=["mark evans", "axel blaze", "jack wallside", "nathan swift", "kevin dragonfly", "tod ironside", "steve grim", "maxwell carson", "tim saunders", "sam kincaid", "jim wraith", "william glass", "erik eagle", "bobby shearer", "silvia woods", "celia hills", "nelly raimon", "shadow cimmerian", "seymour hillman", "hurley kane", "arion sherwind", "victor blade", "riccardo di rigo", "jean-pierre lapin", "gabriel garcia", "aitor cazador", "ryoma nishiki", "samguk han", "michael ballzack", "eugene peabody", "skie blue", "fei rune", "goldie lemmon", "sonny wright", "jude sharp", "david samford", "joseph king", "ray dark", "caleb stonewall", "byron love", "shawn froste", "jordan greenway", "dvalin", "xene", "xavier foster", "bellatrix", "bryce whitingale", "claude beacons", "victoria vanguard", "darren lachance", "scott banyan", "austin hobbes", "archer hawkins", "edgar partinus", "mark krueger", "dylan keats", "paolo bianchi", "mac robingo", "hector helio", "alpha", "beta", "gamma", "zanark avalonic", "julia blaze", "bailong", "sol daystar", "tezcat", "vladimir blade", "simeon ayp", "zippy lerner", "cerise blossom", "keenan sharpe", "elliot ember", "destin billows"];
 var JP=null;
 function jPools(){if(JP)return JP;var cnt={},first={},order=[];PLAYERS.forEach(function(p,i){if(cnt[p.k]==null){cnt[p.k]=0;first[p.k]=i;order.push(p.k);}cnt[p.k]++;});
-JP={all:[],fam:[],cnt:cnt};order.forEach(function(k){JP.all.push(first[k]);if(cnt[k]>=2)JP.fam.push(first[k]);});return JP;}
+JP={all:[],fam:[],cnt:cnt};order.forEach(function(k){JP.all.push(first[k]);if(FAMOUS.indexOf(k)>=0)JP.fam.push(first[k]);});return JP;}
 /* hôte */
 function gState(forId){var g=G.hg;return {mode:g.mode,round:g.round,over:g.over,winner:g.winner,log:g.log,mine:G.assign[forId]!=null?G.assign[forId]:-1,
 list:g.players.map(function(p){return {id:p.id,found:p.found,by:p.by,tech:(p.found||g.over||p.id===forId)?G.assign[p.id]:-1};})};}
@@ -685,12 +687,12 @@ function jGame(i){if(!PLAYERS||PLAYERS.length!==JN)return "";var c="";JB.forEach
 function tPool(){var P=POOL.filter(function(i){return gOk("tech",tGame(i));});return P.length?P:POOL;}
 /* un exemplaire par nom : la 1re version parmi les jeux cochés */
 function jPool(kind){var J=jPools(),seen={},out=[];
-PLAYERS.forEach(function(p,i){if(seen[p.k]||!gOk("joueur",jGame(i)))return;if(kind==="fam"&&J.cnt[p.k]<2)return;seen[p.k]=1;out.push(i);});
+PLAYERS.forEach(function(p,i){if(seen[p.k]||!gOk("joueur",jGame(i)))return;if(kind==="fam"&&FAMOUS.indexOf(p.k)<0)return;seen[p.k]=1;out.push(i);});
 return out.length?out:kind==="fam"?J.fam:J.all;}
 var sm=gid("smodal"),sbody=gid("sbody"),SM={back:null,note:"",cnt:null,launch:null};
 function sCounts(){if(SM.cnt)return SM.cnt;var c={tech:{},joueur:{},fam:{}},seen={};
 POOL.forEach(function(i){var g=tGame(i);if(g)c.tech[g]=(c.tech[g]||0)+1;});
-if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;if(jPools().cnt[p.k]>=2)c.fam[g]=(c.fam[g]||0)+1;});
+if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;if(FAMOUS.indexOf(p.k)>=0)c.fam[g]=(c.fam[g]||0)+1;});
 SM.cnt=c;return c;}
 function sOpen(launch){SM.launch=launch&&launch.mode?launch:null;Promise.all([NP,FP,loadPlayers()]).then(function(){SM.back=document.activeElement;SM.note="";gid("stitle").textContent=SM.launch?"Choix des jeux":"Jeux tirés au sort";sm.hidden=false;sDraw();var f=gid("slaunch")||gid("sclose");f.focus();});}
 function sClose(){if(sm.hidden)return;sm.hidden=true;if(!gpg.hidden&&G.view==="group")drawG();if(SM.back&&SM.back.isConnected)SM.back.focus();}
