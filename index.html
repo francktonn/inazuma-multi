@@ -321,7 +321,7 @@ function goBack(){if(ivw==="season")showInfo("tech");else if(ivw==="jseason")sho
 /* ---------- Infos > Joueurs : liste par saison ---------- */
 var jsel="IE1",BYJ=null,JPOS=[["GK","Gardiens","c-Gardien"],["DF","Défenseurs","c-Défense"],["MF","Milieux","c-Dribble"],["FW","Attaquants","c-Tir"],["","Autres","c-Dribble"]];
 function buildJ(){if(BYJ)return BYJ;if(!PLAYERS||PLAYERS.length!==JN)return null;BYJ={};var seen={};
-PLAYERS.forEach(function(p,i){var c=jGame(i),k=c+"|"+p.k;if(!c||seen[k])return;seen[k]=1;var b=BYJ[c]=BYJ[c]||{};(b[p.p]=b[p.p]||[]).push(i);});
+PLAYERS.forEach(function(p,i){var c=jGame(i),k=c+"|"+p.k;if(!c||seen[k]||jPools().cnt[p.k]<2)return;seen[k]=1;var b=BYJ[c]=BYJ[c]||{};(b[p.p]=b[p.p]||[]).push(i);});
 Object.keys(BYJ).forEach(function(c){Object.keys(BYJ[c]).forEach(function(g){BYJ[c][g].sort(function(a,b){return PLAYERS[a].n.localeCompare(PLAYERS[b].n,"fr");});});});return BYJ;}
 function jTotal(c){var B=buildJ();if(!B)return -1;var n=0;Object.keys(B[c]||{}).forEach(function(g){n+=B[c][g].length;});return n;}
 function seasonPageJ(){ipg.classList.add("season");
@@ -648,7 +648,7 @@ var jdr=gid("jdraw"),jlast=-1;
 function jHide(){if(jdr.hidden)return;jdr.hidden=true;gvw.hidden=true;}
 function jPick(){loadPlayers().then(function(){
 if(!PLAYERS||!PLAYERS.length){closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;jdr.hidden=false;gvw.hidden=true;msg("Joueurs","Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.");gid("jclose").focus();return;}
-var P=jPool("all"),i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
+var P=jPool("fam"),i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
 closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;
 jTop("",{tech:i,found:false});gid("gdesc").textContent="Voici un joueur tiré au sort !";gid("gcap").textContent="Utilise les boutons ci-dessous.";
 jdr.hidden=false;gid("jagain").focus();});}
@@ -683,10 +683,10 @@ function sOpen(launch){SM.launch=launch&&launch.mode?launch:null;Promise.all([NP
 function sClose(){if(sm.hidden)return;sm.hidden=true;if(!gpg.hidden&&G.view==="group")drawG();if(SM.back&&SM.back.isConnected)SM.back.focus();}
 function sDraw(){var c=sCounts(),keep=sbody.scrollTop;sbody.textContent="";
 [["tech","Tech. spé.","technique"],["joueur","Joueurs","joueur"]].forEach(function(x){if(SM.launch&&SM.launch.mode!==x[0])return;var m=x[0],sec=el("div","ssec"),h=el("h3",null,x[1]);
-var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool(SM.launch?"fam":"all").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
+var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool("fam").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
 var ch=el("div","nchips");gOrd(m).forEach(function(g,k){var on=GS[m].indexOf(g)>=0,b=el("button","nc"+(on?" s1":""),SHORT[g]);b.type="button";
 b.style.setProperty("--c",SRC[k][1]);b.setAttribute("data-sg",m+"|"+g);b.setAttribute("aria-pressed",on);b.title=FULL[g];
-var nb=SM.launch&&m==="joueur"?c.fam[g]:c[m][g];if(nb!=null)b.appendChild(el("small",null,String(nb)));ch.appendChild(b);});sec.appendChild(ch);
+var nb=m==="joueur"?c.fam[g]:c[m][g];if(nb!=null)b.appendChild(el("small",null,String(nb)));ch.appendChild(b);});sec.appendChild(ch);
 var ac=el("div","sacts"),all=el("button","nclear","Tout cocher");all.type="button";all.setAttribute("data-sa",m);ac.appendChild(all);sec.appendChild(ac);
 if(m==="joueur"&&!(PLAYERS&&PLAYERS.length===JN))sec.appendChild(el("div","nlegend","Le jeu des joueurs est inconnu pour cette version de players.json : tous les joueurs restent tirables."));
 sbody.appendChild(sec);});
