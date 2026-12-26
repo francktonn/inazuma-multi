@@ -3,242 +3,150 @@
 <head>
 <meta charset="utf-8">
 <title>Inazuma Eleven GO – Chrono Stones</title>
-<meta name="claude:search" content="Reproduction pour téléphone de l’interface du jeu Inazuma Eleven GO Chrono Stones : le menu principal (Joueurs, Inventaire, Tech. spé. &amp; EG, Stratégie, Infos, Sauvegarder) au-dessus de l’écran d’équipe avec les fiches des joueurs. Fan page, style console portable 3DS.">
+<meta name="claude:search" content="Version pour téléphone inspirée du jeu Inazuma Eleven GO Chrono Stones : le menu principal (Joueurs, Tech. spé. &amp; EG, Multijoueurs, Infos, Profil) et un écran qui affiche les tirages et les fiches des joueurs. Fan page, design simple.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <style>
-:root{--bg:#0b1020;--ink:#fff;--navy:#0d2a63;--blue:#1f6fd0;--lime:#c9e86a;--orange:#f08a1c;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:light dark;--bg:#f4f4f5;--card:#fff;--ink:#18181b;--mut:#6b6b73;--line:#dedee3;--acc:#2563eb;
+--feu:#c2410c;--foret:#15803d;--vent:#0369a1;--mont:#92600a;--neant:#7e22ce}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1b1b1f;--ink:#f4f4f5;--mut:#a1a1aa;--line:#303036;--acc:#3b82f6;
+--feu:#fb923c;--foret:#4ade80;--vent:#38bdf8;--mont:#e0b060;--neant:#c084fc}}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:var(--bg);color:var(--ink);font-family:"Arial Rounded MT Bold","Trebuchet MS",Verdana,sans-serif;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));gap:12px;padding:12px 0}
-.screen{width:min(100vw - 16px,480px);aspect-ratio:var(--ar);container-type:inline-size;border-radius:10px;overflow:hidden;border:3px solid #1b2442;box-shadow:0 0 0 2px #05070f}
-.in{--u:calc(100cqw / var(--w));width:100%;height:100%;position:relative;overflow:hidden;font-size:calc(var(--u)*11)}
-/* ---------- menu principal ---------- */
-#menu{--ar:320/240;--w:320}
-#menu .in{background:repeating-linear-gradient(135deg,#bfe97a 0 calc(var(--u)*10),#a6dc5c calc(var(--u)*10) calc(var(--u)*20))}
-.title{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*30);background:linear-gradient(#5fbf3a,#3d9a2a);border-bottom:calc(var(--u)*2) solid #2a6e1e;display:flex;align-items:center;padding-left:calc(var(--u)*10);font-size:calc(var(--u)*15);text-shadow:0 calc(var(--u)*1) 0 #1d4d14}
-.title i{width:calc(var(--u)*14);height:calc(var(--u)*14);margin-right:calc(var(--u)*6);border-radius:50%;background:#fff;display:grid;place-items:center}
-.title i:after{content:"";width:calc(var(--u)*6);height:calc(var(--u)*6);background:#3d9a2a;border-radius:50%}
-.opt{position:absolute;right:calc(var(--u)*6);top:calc(var(--u)*3);height:calc(var(--u)*24);padding:0 calc(var(--u)*10);border:calc(var(--u)*2) solid #d9d9d9;border-radius:calc(var(--u)*7);background:linear-gradient(#4a4a4a,#1c1c1c);box-shadow:inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.25);color:#fff;font:inherit;font-size:calc(var(--u)*13);display:flex;align-items:center;gap:calc(var(--u)*6)}
-.grid{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:calc(var(--u)*40);display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*7)}
-.tile{height:calc(var(--u)*62);border:calc(var(--u)*2.5) solid #101010;border-radius:calc(var(--u)*7);color:#fff;font:inherit;font-size:calc(var(--u)*12.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(var(--u)*5);text-shadow:0 calc(var(--u)*1.5) 0 rgba(0,0,0,.55);position:relative;overflow:hidden;box-shadow:inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.55)}
-.tile svg{position:absolute;left:50%;top:calc(var(--u)*3);width:calc(var(--u)*46);height:calc(var(--u)*46);transform:translateX(-50%)}
-.tile{padding:0}
-.tile span{position:relative;width:100%;height:calc(var(--u)*15);font-size:calc(var(--u)*11.5);background:#0a0a0a;display:grid;place-items:center;text-shadow:none;white-space:nowrap}
-.tile:active,.opt:active,.ab:active{filter:brightness(.8);transform:translateY(calc(var(--u)*1))}
-.t-red{background:linear-gradient(#ff6a5c,#c92b22)}.t-blue{background:linear-gradient(#4fd0f0,#1a8bbf)}.t-purple{background:linear-gradient(#9d6bff,#4a2bb0)}
-.t-green{background:linear-gradient(#58d46a,#1f8f3a)}.t-orange{background:linear-gradient(#ffb04a,#ec7a10)}.t-sky{background:linear-gradient(#6f9bff,#2d5fd6)}
-.band{position:absolute;left:0;right:0;top:calc(var(--u)*176);height:calc(var(--u)*26);background:linear-gradient(#262a36,#0f1118);display:grid;place-items:center;font-size:calc(var(--u)*13);font-weight:400}
-.foot{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*38);background:#0c0f18;display:flex;align-items:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*4)}
-.ab{width:calc(var(--u)*50);height:calc(var(--u)*30);border:calc(var(--u)*2) solid #e9ffd9;border-radius:calc(var(--u)*5);background:linear-gradient(#4fd04a,#1d8a22);color:#fff;font:inherit;font-size:calc(var(--u)*10);line-height:1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.ab b{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*1);font-size:calc(var(--u)*9)}
-.stats{flex:1;display:grid;gap:calc(var(--u)*3)}
-.stat{display:flex;align-items:center;height:calc(var(--u)*14);background:#1b2a6a;border:calc(var(--u)*1.5) solid #3d6fe0;border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*4);font-size:calc(var(--u)*9.5);gap:calc(var(--u)*6)}
-.stat span:first-child{flex:1}
-.stat em{font-style:normal;font-size:calc(var(--u)*11.5)}
-/* ---------- équipe ---------- */
-#team{--ar:400/240;--w:400}
-#team .in{background:radial-gradient(circle at 50% 45%,#e6f27a 0,#a9d84a 55%,#6fb83a 100%)}
-.cards{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*5) calc(var(--u)*5)}
-.card{grid-column:span 2;border:calc(var(--u)*2) solid #0d3f91;border-radius:calc(var(--u)*4);overflow:hidden;background:linear-gradient(#2c7be0,#1456b8);height:calc(var(--u)*78)}
-.card:nth-child(4){grid-column:2/4}.card:nth-child(5){grid-column:4/6}
-.ch{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*17);padding:0 calc(var(--u)*3) 0 calc(var(--u)*6);background:linear-gradient(#fff,#cfe0f7);color:#0d2a63;font-size:calc(var(--u)*12.5)}
-.pos{font-size:calc(var(--u)*9);padding:calc(var(--u)*1.5) calc(var(--u)*5);border-radius:calc(var(--u)*2);color:#fff;border:calc(var(--u)*1) solid #fff}
-.Mil{background:#1c58c9}.Att{background:#d62b2b}.Gar{background:#e68a12}.Def{background:#1f9a3b}
-.cb{display:flex;height:calc(var(--u)*45);padding:calc(var(--u)*3);gap:calc(var(--u)*4)}
-.face{width:calc(var(--u)*40);border-radius:calc(var(--u)*3);background:rgba(255,255,255,.12);border:calc(var(--u)*1) dashed rgba(255,255,255,.35)}
-.val{flex:1;display:grid;align-content:center;gap:calc(var(--u)*4)}
-.row{display:flex;align-items:center;height:calc(var(--u)*17);background:#0a2a6e;border-radius:calc(var(--u)*2);overflow:hidden;font-size:calc(var(--u)*10.5)}
-.row b{background:var(--orange);color:#fff;width:calc(var(--u)*20);height:100%;display:grid;place-items:center;font-size:calc(var(--u)*8.5)}
-.row span{flex:1;text-align:right;padding-right:calc(var(--u)*4)}
-.cf{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*13);padding:0 calc(var(--u)*5);background:#0c3d95;font-size:calc(var(--u)*9)}
-.cf em{font-style:normal;font-size:calc(var(--u)*10.5)}
-.bar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*40);background:#123d8f;border-top:calc(var(--u)*2) solid #6aa2ff;display:grid;grid-template-columns:calc(var(--u)*64) calc(var(--u)*64) 1fr;gap:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*5)}
-.cell{display:flex;flex-direction:column;min-width:0}
-.cell small{height:calc(var(--u)*10);font-size:calc(var(--u)*8.5);background:#2d6bd8;padding:0 calc(var(--u)*5);display:flex;align-items:center;border-radius:calc(var(--u)*2) calc(var(--u)*2) 0 0}
-.cell div{flex:1;background:#050b1c;display:grid;place-items:center;font-size:calc(var(--u)*15);font-weight:400}
-.cell:last-child small{width:calc(var(--u)*50)}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;
+padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.screen{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.in{--u:1px;position:relative;padding:12px}
 #team{order:-1}
-.bar{grid-template-columns:1fr;justify-items:center}.bar .cell{width:72%}
-.card.empty .cb{height:100%}.card.empty .face{flex:1;width:auto}
-/* ---------- fiche technique (écran du haut) ---------- */
-.tdraw{position:absolute;inset:0;z-index:5;overflow:hidden;background:repeating-linear-gradient(135deg,#5a35b5 0 calc(var(--u)*9),#4e2ca3 calc(var(--u)*9) calc(var(--u)*18))}
-.tdraw[hidden],.bdraw[hidden]{display:none}
-.ttitle{position:absolute;left:0;right:0;top:0;height:calc(var(--u)*27);background:#0a0a0a;border-bottom:calc(var(--u)*1.5) solid #555;display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*10);font-size:calc(var(--u)*15);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttitle.sm{font-size:calc(var(--u)*12)}
-.tpanel{position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*33);height:calc(var(--u)*164);padding:calc(var(--u)*7);border:calc(var(--u)*2.5) solid #d9b8ff;border-radius:calc(var(--u)*7);background:linear-gradient(#a874ff,#6a3fd0);box-shadow:0 0 0 calc(var(--u)*1.5) #3a1b88,inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.45);display:flex;flex-direction:column;gap:calc(var(--u)*5)}
-.thead{height:calc(var(--u)*16);display:flex;align-items:center;gap:calc(var(--u)*5);background:rgba(60,20,140,.55);border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*4)}
-.ttag{font-size:calc(var(--u)*9.5);padding:calc(var(--u)*1.5) calc(var(--u)*6);border-radius:calc(var(--u)*3);border:calc(var(--u)*1) solid #fff;color:#fff;text-transform:uppercase;line-height:1}
-.ttag.c-Tir{background:#d62b2b}.ttag.c-Dribble{background:#1c58c9}.ttag.c-Défense{background:#1f9a3b}.ttag.c-Gardien{background:#e68a12}
-.telem{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:calc(var(--u)*2);border:calc(var(--u)*1) solid #fff;display:none}
-.telem.el-Feu{background:#ff6a3a;display:block}.telem.el-Forêt{background:#3fbf55;display:block}.telem.el-Vent{background:#43c0ee;display:block}.telem.el-Montagne{background:#c99a4a;display:block}.telem.el-Néant{background:#a56bff;display:block}
-.tbody{flex:1;display:flex;gap:calc(var(--u)*8);min-height:0}
-.tinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.dm{min-width:0;text-align:center;line-height:1.1}
-.dm small{display:block;font-size:calc(var(--u)*10);color:#fff;text-shadow:0 calc(var(--u)*1) 0 rgba(0,0,0,.5)}
-.dm b{display:block;margin-top:calc(var(--u)*2);height:calc(var(--u)*21);line-height:calc(var(--u)*21);background:#1a0f5e;border:calc(var(--u)*1.5) solid #fff;border-radius:calc(var(--u)*3);font-size:calc(var(--u)*12);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 calc(var(--u)*3)}
-.dm.el-Feu b{color:#ff9a72}.dm.el-Forêt b{color:#86e896}.dm.el-Vent b{color:#8adcff}.dm.el-Montagne b{color:#eec47c}.dm.el-Néant b{color:#c79bff}
-.dvid{position:relative;width:calc(var(--u)*220);height:100%;background:#000;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*3);box-shadow:0 0 0 calc(var(--u)*1.5) #101010;overflow:hidden;display:grid;place-items:center;flex:none}
-.dvid:not(.on):before{content:"Aucune vidéo";color:#888;font-size:calc(var(--u)*11);font-weight:400}
-.dvid video{display:none;pointer-events:none;-webkit-user-select:none;user-select:none;width:100%;height:100%;background:#000;object-fit:contain}
-.dvid.on video{display:block}
-.tdesc{position:absolute;left:0;right:0;top:calc(var(--u)*202);height:calc(var(--u)*22);background:linear-gradient(#27a8a0,#1a7f86);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*11.5);font-weight:400;text-shadow:0 calc(var(--u)*1) 0 rgba(0,0,0,.35)}
-.tcap{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*16);background:#0a0a0a;display:grid;place-items:center;font-size:calc(var(--u)*9.5);font-weight:400}
-/* ---------- boutons (écran du bas) ---------- */
-.bdraw{position:absolute;left:0;right:0;top:0;bottom:calc(var(--u)*38);z-index:5;background:repeating-linear-gradient(135deg,#5a35b5 0 calc(var(--u)*10),#4e2ca3 calc(var(--u)*10) calc(var(--u)*20))}
-.bbtns{position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*42);display:flex;flex-direction:column;gap:calc(var(--u)*9)}
-.bbtn{height:calc(var(--u)*42);border:calc(var(--u)*2.5) solid #101010;border-radius:calc(var(--u)*8);color:#fff;font:inherit;font-size:calc(var(--u)*17);text-shadow:0 calc(var(--u)*1.5) 0 rgba(0,0,0,.55);box-shadow:inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.55)}
-.bbtn[hidden]{display:none}
-.bbtn:active{filter:brightness(.8);transform:translateY(calc(var(--u)*1))}
-.bbtn:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*1)}
-/* ---------- page Infos / Techniques ---------- */
-.ipage,.ilist{position:absolute;inset:0;z-index:8}
-.ipage{background:repeating-linear-gradient(135deg,#bfe97a 0 calc(var(--u)*10),#a6dc5c calc(var(--u)*10) calc(var(--u)*20))}
-.ilist{background:radial-gradient(circle at 50% 45%,#e6f27a 0,#a9d84a 55%,#6fb83a 100%);display:flex;flex-direction:column}
-.ipage[hidden],.ilist[hidden]{display:none}
-.ipage .tile{height:calc(var(--u)*58)}
-.tile.sel{outline:calc(var(--u)*3.5) solid #fff;outline-offset:calc(var(--u)*-3.5)}
-.tile .cnt{position:absolute;left:0;right:0;top:calc(var(--u)*10);font-size:calc(var(--u)*27);line-height:1;text-align:center;text-shadow:0 calc(var(--u)*2) 0 rgba(0,0,0,.45)}
-.ihead{flex:none;height:calc(var(--u)*26);background:#0a0a0a;border-bottom:calc(var(--u)*1.5) solid #555;display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*8);padding:0 calc(var(--u)*10);font-size:calc(var(--u)*13);font-weight:400;white-space:nowrap}
-.ihead span:first-child{overflow:hidden;text-overflow:ellipsis}
-.ihead span:last-child{font-size:calc(var(--u)*10);color:#c9e86a}
-.iscroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:calc(var(--u)*7) calc(var(--u)*9) calc(var(--u)*9)}
-.imsg{padding:calc(var(--u)*10);border:calc(var(--u)*2.5) solid #d9b8ff;border-radius:calc(var(--u)*7);background:linear-gradient(#a874ff,#6a3fd0);font-size:calc(var(--u)*12);font-weight:400;line-height:1.35;text-align:center}
-.isec{margin-bottom:calc(var(--u)*7)}
-.ish{display:flex;align-items:center;justify-content:space-between;height:calc(var(--u)*17);padding:0 calc(var(--u)*7);border:calc(var(--u)*1) solid #fff;border-radius:calc(var(--u)*3);font-size:calc(var(--u)*10.5);text-transform:uppercase;color:#fff}
-.ish.c-Tir{background:#d62b2b}.ish.c-Dribble{background:#1c58c9}.ish.c-Défense{background:#1f9a3b}.ish.c-Gardien{background:#e68a12}
-.irow{display:flex;align-items:center;gap:calc(var(--u)*6);height:calc(var(--u)*18);margin-top:calc(var(--u)*2);padding:0 calc(var(--u)*7);background:rgba(10,42,110,.93);border-radius:calc(var(--u)*2);font-size:calc(var(--u)*10.5)}
-.ied{flex:none;width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:calc(var(--u)*2);border:calc(var(--u)*1) solid #fff;background:#777}
-.ied.el-Feu{background:#ff6a3a}.ied.el-Forêt{background:#3fbf55}.ied.el-Vent{background:#43c0ee}.ied.el-Montagne{background:#c99a4a}.ied.el-Néant{background:#a56bff}
-.irow .fr{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.irow .en{max-width:45%;font-size:calc(var(--u)*8.5);font-weight:400;color:#9db8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ipage button:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*-2)}
-.ipage.season{display:flex;flex-direction:column;background:radial-gradient(circle at 50% 45%,#e6f27a 0,#a9d84a 55%,#6fb83a 100%)}
-.ipage.season[hidden]{display:none}
-.season .title{position:relative;flex:none;height:calc(var(--u)*30)}
-.season #ireplay{right:calc(var(--u)*76)}
-.season #ireplay[hidden]{display:none}
-button.irow{width:100%;height:calc(var(--u)*24);border:calc(var(--u)*1.5) solid transparent;color:#fff;font:inherit;font-size:calc(var(--u)*11.5);text-align:left;cursor:pointer}
-button.irow.sel{border-color:#fff;background:#d9700c}
-button.irow.sel .en{color:#fff}
-/* ---------- Options > Profil ---------- */
-.ppage{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:repeating-linear-gradient(135deg,#bfe97a 0 calc(var(--u)*10),#a6dc5c calc(var(--u)*10) calc(var(--u)*20))}
-.ppage[hidden],.pview[hidden]{display:none}
-.ppage .title{position:relative;flex:none}
-.ppage .grid{position:static;margin:calc(var(--u)*10) calc(var(--u)*8) 0}
-.ppage .tile{height:calc(var(--u)*58)}
-.ppage button:focus-visible{outline:calc(var(--u)*2) solid #fff;outline-offset:calc(var(--u)*-2)}
-.pform{flex:none;display:grid;gap:calc(var(--u)*4);padding:calc(var(--u)*6) calc(var(--u)*9) 0}
-.pfield{display:flex;align-items:center;gap:calc(var(--u)*6);height:calc(var(--u)*22);background:#1b2a6a;border:calc(var(--u)*1.5) solid #3d6fe0;border-radius:calc(var(--u)*3);padding:0 calc(var(--u)*6)}
-.pfield:focus-within{border-color:#fff}
-.pfield label{flex:none;width:calc(var(--u)*50);font-size:calc(var(--u)*9.5)}
-.pfield input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-weight:400;font-size:max(16px,calc(var(--u)*11))}
-.pfield input::placeholder{color:#8fa6d8}
-.pres{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin:calc(var(--u)*5) calc(var(--u)*9) calc(var(--u)*6);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*4);align-content:start}
-.pres .imsg{grid-column:1/-1;padding:calc(var(--u)*7);font-size:calc(var(--u)*10.5)}
-.pick{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5);padding:calc(var(--u)*2.5);background:rgba(10,42,110,.93);border:calc(var(--u)*1.5) solid transparent;border-radius:calc(var(--u)*3);color:#fff;font:inherit;font-size:calc(var(--u)*8);cursor:pointer}
-.pick img{width:100%;aspect-ratio:1;object-fit:contain;background:rgba(255,255,255,.12);border-radius:calc(var(--u)*2)}
-.pick span{width:100%;font-weight:400;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pick .pos{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*3);font-size:calc(var(--u)*6.5);padding:calc(var(--u)*.5) calc(var(--u)*3);width:auto}
-.pick.sel{border-color:#fff;background:#d9700c}
-.pick:active{filter:brightness(.8)}
-.pview{position:absolute;inset:0;z-index:9;overflow:hidden;background:repeating-linear-gradient(135deg,#1f62c4 0 calc(var(--u)*9),#1a56b0 calc(var(--u)*9) calc(var(--u)*18))}
-.pcard{position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*33);height:calc(var(--u)*164);padding:calc(var(--u)*7);display:flex;gap:calc(var(--u)*10);border:calc(var(--u)*2.5) solid #bcd8ff;border-radius:calc(var(--u)*7);background:linear-gradient(#4f9cff,#1456b8);box-shadow:0 0 0 calc(var(--u)*1.5) #0d3f91,inset 0 calc(var(--u)*1.5) 0 rgba(255,255,255,.45)}
-.pav{flex:none;width:calc(var(--u)*146);height:100%;display:grid;place-items:center;background:#050b1c;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*3);overflow:hidden}
-.pav:empty:before{content:"Aucune photo";color:#888;font-size:calc(var(--u)*11);font-weight:400}
+/* écrans superposés : un seul contenu visible à la fois */
+#menu .in:has(>.bdraw:not([hidden]),>.ipage:not([hidden]),>.ppage:not([hidden]))>:is(.title,.opt,.grid){display:none}
+#team:not(:has(.in>:not([hidden],.bar))){display:none}
+.band,.foot,.bar,.title i{display:none}
+/* titres et boutons */
+.title,.ttitle{min-height:34px;display:flex;align-items:center;font-size:17px;font-weight:600;margin-bottom:10px}
+.opt{position:absolute;right:12px;top:12px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:14px}
+.ipage,.ppage,.bdraw{position:relative}
+.ipage>.opt,.ppage>.opt,.bdraw>.opt{right:0;top:0}
+#ireplay,#gleave,#gnotes.opt,#grew{right:88px!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile,.bbtn,.slaunch{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:500}
+.tile{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px}
+.tile .cnt{order:2;color:var(--mut);font-weight:400}
+.tile.sel{border-color:var(--acc)}
+.tile:active,.bbtn:active,.opt:active,button.irow:active,.pick:active{background:var(--line)}
+.bbtns,.gflow{display:grid;gap:8px;margin-bottom:8px}
+.bbtn{width:100%}
+.slaunch{display:block;width:100%;margin-top:12px;background:var(--acc);border-color:var(--acc);color:#fff}
+.pos,.ttag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;color:#fff;justify-self:end;align-self:center}
+.Mil,.ttag.c-Dribble{background:#2563eb}.Att,.ttag.c-Tir{background:#dc2626}.Gar,.ttag.c-Gardien{background:#c2710c}.Def,.ttag.c-Défense{background:#15803d}
+/* fiches */
+.ttitle{justify-content:center;text-align:center}
+.thead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.telem,.ied{flex:none;width:10px;height:10px;border-radius:50%;background:var(--mut)}
+.telem{display:none}.telem[class*="el-"]{display:block}
+.telem.el-Feu,.ied.el-Feu{background:var(--feu)}.telem.el-Forêt,.ied.el-Forêt{background:var(--foret)}.telem.el-Vent,.ied.el-Vent{background:var(--vent)}.telem.el-Montagne,.ied.el-Montagne{background:var(--mont)}.telem.el-Néant,.ied.el-Néant{background:var(--neant)}
+.el-Feu b,.row span.el-Feu{color:var(--feu)}.el-Forêt b,.row span.el-Forêt{color:var(--foret)}.el-Vent b,.row span.el-Vent{color:var(--vent)}.el-Montagne b,.row span.el-Montagne{color:var(--mont)}.el-Néant b,.row span.el-Néant{color:var(--neant)}
+.tbody{display:flex;flex-direction:column;gap:10px}
+.dvid{order:-1;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#999;font-size:13px}
+.dvid:not(.on)::before{content:"Aucune vidéo"}
+.dvid video{display:none;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.dvid.on video{display:block;grid-area:1/1;min-height:0}
+.tinfo,.pinfo{display:grid;gap:4px;min-width:0}
+.dm{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:3px 0}
+.dm small{color:var(--mut);font-size:13px}.dm b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.tdesc,.tcap{text-align:center;font-size:13px;margin-top:8px}
+.tcap,#ddesc{color:var(--mut)}
+.pcard{display:flex;gap:12px;align-items:center}
+.pcard .pinfo,.gcodebig{flex:1}
+.pav{flex:none;width:110px;height:110px;border-radius:8px;background:var(--bg);display:grid;place-items:center;overflow:hidden}
+.pav:empty::before{content:"Aucune photo";font-size:12px;color:var(--mut)}
 .pav img{width:100%;height:100%;object-fit:contain}
-.pinfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2)}
-.pinfo .dm b{color:#c9e86a}
-/* ---------- Stratégie > Groupe multi ---------- */
-.gflow{flex:none;display:grid;gap:calc(var(--u)*7);padding:calc(var(--u)*8) calc(var(--u)*14) 0}
-.gflow .bbtn{height:calc(var(--u)*36);font-size:calc(var(--u)*15)}
-.gflow .imsg{padding:calc(var(--u)*6);font-size:calc(var(--u)*10)}
+/* listes */
+.ihead{display:flex;justify-content:center;font-weight:600;margin-bottom:8px}
+.imsg{color:var(--mut);font-size:14px;text-align:center;padding:8px}
+.iscroll,.pres{max-height:55vh;overflow-y:auto;overscroll-behavior:contain}
+.ilist .iscroll{max-height:none}
+.isec{margin-bottom:12px}
+.ish{display:flex;justify-content:space-between;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--mut);padding:4px 2px}
+.irow{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 6px;border-bottom:1px solid var(--line)}
+button.irow{width:100%;background:none;border-width:0 0 1px;text-align:left}
+button.irow.sel{background:var(--bg);box-shadow:inset 3px 0 var(--acc)}
+.irow .fr{flex:1;min-width:0}
+.irow .en{max-width:45%;font-size:12px;color:var(--mut);text-align:right}
+.gav{flex:none;width:26px;height:26px;object-fit:contain}
+/* formulaires et recherche */
+.pform{display:grid;gap:8px;margin-bottom:8px}
+.pfield{display:flex;align-items:center;gap:8px}
+.pfield label{flex:none;width:72px;font-size:13px;color:var(--mut)}
+.pfield input{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
 #gcodein{text-transform:uppercase;letter-spacing:.25em}
-.gband{flex:none;margin:calc(var(--u)*6) calc(var(--u)*9) 0;height:calc(var(--u)*22);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*8);background:#0a0a0a;border:calc(var(--u)*1.5) solid #c9e86a;border-radius:calc(var(--u)*3);color:#fff;font:inherit;font-size:calc(var(--u)*10);cursor:pointer}
-.gband b{font-size:calc(var(--u)*14);letter-spacing:.2em;color:#c9e86a}
-.ppage .iscroll{padding-top:calc(var(--u)*5)}
-button.irow .gav{flex:none;width:calc(var(--u)*18);height:calc(var(--u)*18);object-fit:contain;background:rgba(255,255,255,.12);border-radius:calc(var(--u)*2)}
-button.irow i.gav{display:block}
-#gleave{right:calc(var(--u)*78)}
-.gcodebig{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*8);text-align:center}
-.gcodebig small{font-size:calc(var(--u)*11);font-weight:400}
-.gcodebig b{padding:calc(var(--u)*6) calc(var(--u)*16);background:#050b1c;border:calc(var(--u)*2.5) solid #fff;border-radius:calc(var(--u)*5);font-size:calc(var(--u)*34);letter-spacing:.18em;color:#c9e86a}
-/* ---------- Top 5 (écran principal) ---------- */
-.ch .cn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card:not(.empty) .face{position:relative;overflow:hidden;border:calc(var(--u)*1.5) solid #fff;background:linear-gradient(#ffe7a8,#f2a950)}
-.card:not(.empty) .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.card .val{gap:calc(var(--u)*3)}
-.card .row b{width:calc(var(--u)*13);font-size:calc(var(--u)*8.5)}
-.card .row b.el-Feu{background:#ff6a3a}.card .row b.el-Forêt{background:#3fbf55}.card .row b.el-Vent{background:#43c0ee}.card .row b.el-Montagne{background:#c99a4a}.card .row b.el-Néant{background:#a56bff}
-.card .row b.Mil{background:#1c58c9}.card .row b.Att{background:#d62b2b}.card .row b.Gar{background:#e68a12}.card .row b.Def{background:#1f9a3b}
-.card .row span{font-size:calc(var(--u)*9);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:calc(var(--u)*3)}
-.row span.el-Feu{color:#ff9a72}.row span.el-Forêt{color:#86e896}.row span.el-Vent{color:#8adcff}.row span.el-Montagne{color:#eec47c}.row span.el-Néant{color:#c79bff}
-.cf .ied{display:inline-block;vertical-align:middle;margin-right:calc(var(--u)*3)}
-.tslots{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*4);padding:calc(var(--u)*6) calc(var(--u)*9) 0}
-.tslot{position:relative;height:calc(var(--u)*30);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);padding:0 calc(var(--u)*2);background:rgba(10,42,110,.93);border:calc(var(--u)*1.5) solid transparent;border-radius:calc(var(--u)*3);color:#fff;font:inherit;font-size:calc(var(--u)*11);cursor:pointer;overflow:hidden}
-.tslot img{height:calc(var(--u)*24);width:calc(var(--u)*24);object-fit:cover;object-position:50% 20%;border-radius:calc(var(--u)*2);background:#f2a950}
-.tslot em{position:absolute;left:calc(var(--u)*2);top:0;font-style:normal;font-size:calc(var(--u)*8);text-shadow:0 0 calc(var(--u)*2) #000}
-.tslot.sel{border-color:#fff;background:#d9700c}
-.tsel{flex:none;display:flex;align-items:center;gap:calc(var(--u)*6);margin:calc(var(--u)*4) calc(var(--u)*9) 0;font-size:calc(var(--u)*9.5);color:#0d2a63;text-shadow:none}
-.tsel span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tsel button{flex:none;height:calc(var(--u)*16);padding:0 calc(var(--u)*7);border:calc(var(--u)*1) solid #fff;border-radius:calc(var(--u)*3);background:#c92b22;color:#fff;font:inherit;font-size:calc(var(--u)*8.5)}
-.pick .ied{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*3)}
-/* ---------- Bloc-note (partie multi) ---------- */
-.nmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(3,6,15,.72)}
-.nmodal[hidden]{display:none}
-.nbox{width:min(100%,460px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:#141b2e;border:1px solid #2a3550;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.nhead{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 10px 0 16px;background:linear-gradient(#ef4d3c,#c9281f);font-size:14px;letter-spacing:.12em;text-transform:uppercase}
-.nhead span{flex:1}
-.nx{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer}
-.nbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
-.nplayers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.np{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 4px;border-radius:15px;border:2px solid #2f3b5c;background:#1e2740;color:#fff;font:inherit;font-size:13px;cursor:pointer}
-.np img,.np i{width:22px;height:22px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.15)}
-.np.on{background:#f4c21b;border-color:#f4c21b;color:#2a1d00}
+.pres{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+.pres>.imsg,.pres>.irow{grid-column:1/-1}
+.pick{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;background:none;border:1px solid var(--line);border-radius:8px;font-size:11px}
+.pick img{width:100%;aspect-ratio:1;object-fit:contain}
+.pick span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick .pos{position:absolute;left:2px;top:2px;font-size:9px;padding:1px 4px}
+.pick .ied{position:absolute;right:4px;top:4px}
+.pick.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.gband{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin-bottom:8px}
+.gcodebig{display:grid;gap:8px;justify-items:center;text-align:center}
+.gcodebig b{font-size:32px;letter-spacing:.18em}
+/* fenêtres */
+.nmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.5)}
+.nbox{width:min(100%,460px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;background:var(--card);border-radius:12px;overflow:hidden}
+.nhead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600}
+.nx{width:32px;height:32px;border:0;background:none}
+.nbody{overflow-y:auto;padding:12px}
+.nplayers,.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ntabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.np,.nt,.nc{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px}
+.np img,.np i{width:22px;height:22px;object-fit:contain}
+.np.on,.nt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .np.done{opacity:.6}
-.ntabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
-.nt{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;border:1px solid #33405f;background:#1c2439;color:#ff6b5c;font:inherit;font-size:12px;cursor:pointer}
-.nt small{color:#c9d3ea;font-size:10px}
-.nt.on{background:#f4c21b;border-color:#f4c21b;color:#2a1d00}.nt.on small{color:#2a1d00}
-.nchips{display:flex;flex-wrap:wrap;gap:8px;padding:10px;margin-top:4px;border:1px solid #2a3550;border-radius:10px;background:#18203a}
-.nc{position:relative;min-height:34px;padding:6px 12px 6px 14px;border-radius:7px;border:1px solid #3a4769;background:#2a3452;color:#fff;font:inherit;font-size:13px;cursor:pointer;overflow:hidden}
-.nc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,#8090b0)}
-.nc.s1{background:#1f8f3a;border-color:#6ee07f}
-.nc.s2{background:#b3261e;border-color:#ff8a80;text-decoration:line-through;text-decoration-thickness:2px}
-.nc:focus-visible,.nt:focus-visible,.np:focus-visible,.nx:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.nlegend{margin:8px 2px 0;font-size:11px;font-weight:400;color:#9aa6c4}
-.ntext{display:block;width:100%;min-height:84px;margin-top:10px;padding:10px;resize:vertical;border-radius:10px;border:1px solid #33405f;background:#1c2439;color:#fff;font:inherit;font-weight:400;font-size:16px}
-.ntext::placeholder{color:#7482a6}
-.nfoot{display:flex;justify-content:flex-end;margin-top:8px}
-.nclear{border:0;background:none;color:#ff6b5c;font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
-/* ---------- Jeux tirés au sort ---------- */
+.nc{border-left:4px solid var(--c,var(--mut))}
+.nc.s1{background:#15803d;color:#fff}.nc.s2{background:#b91c1c;color:#fff;text-decoration:line-through}
+.nlegend,.snote,.nt small,.nc small,.ssec h3 small{font-size:12px;font-weight:400;color:var(--mut)}
+.nc.s1 small,.nc.s2 small{color:#fff}
+.ntext{width:100%;min-height:84px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+.nfoot,.sacts{display:flex;justify-content:flex-end;margin-top:6px}
+.nclear{border:0;background:none;color:var(--acc);font-size:13px}
 .ssec{margin-bottom:14px}
-.ssec h3{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#f4c21b}
-.ssec h3 small{font-size:11px;letter-spacing:0;text-transform:none;color:#c9d3ea;font-weight:400}
-.nc small{margin-left:6px;font-size:10px;opacity:.8}
-.sacts{display:flex;justify-content:flex-end;gap:14px;margin-top:6px}
-.snote{margin:4px 2px 0;font-size:12px;color:#ff8a80;min-height:1em}
-.slaunch{display:block;width:100%;height:46px;margin-top:12px;border:2px solid #101010;border-radius:10px;background:linear-gradient(#9d6bff,#4a2bb0);color:#fff;font:inherit;font-size:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5);cursor:pointer}
-.slaunch:disabled{opacity:.5}
-.slaunch:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.ssec h3{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px}
+/* couleurs et relief */
+body{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 16%,var(--bg)),var(--bg) 420px) var(--bg) no-repeat}
+.screen{border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.title,.ttitle{justify-content:center;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;border-radius:10px;min-height:42px;padding:4px 10px;font-weight:700}
+.ipage>.opt,.ppage>.opt,.bdraw>.opt{top:4px;right:4px}
+.bdraw>.title,.ipage>.title,.ppage>.title{justify-content:flex-start}
+.tile{flex-direction:column;gap:6px;min-height:92px;border:0;border-radius:14px;color:#fff;font-weight:700;box-shadow:inset 0 -4px rgba(0,0,0,.2)}
+.tile svg{width:36px;height:36px}
+.t-red{background:#dc2626}.t-purple{background:#6d28d9}.t-green{background:#15803d}.t-orange{background:#b45309}.t-sky{background:#0369a1}
+#optBtn{grid-column:1/-1;flex-direction:row;gap:10px;min-height:56px}
+#optBtn svg{width:24px;height:24px}
+.tile:active{background:#334155;transform:translateY(1px)}
+.tile.sel{outline:3px solid var(--ink);outline-offset:1px}
+.bbtn,.pick{border-radius:12px}
+.bbtn{min-height:52px;font-weight:700;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.ish{color:var(--acc)}
 </style>
 </head>
 <body>
 
 <section class="screen" id="menu" aria-label="Menu principal"><div class="in">
   <div class="title"><i></i>Menu principal</div>
-  <button class="opt" id="optBtn"><svg style="width:calc(var(--u)*16);height:calc(var(--u)*16)" viewBox="0 0 24 24" fill="#fff"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>Options</button>
   <div class="grid">
     <button class="tile t-red" id="joueursBtn"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ff3b2e" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="16" r="2.6" fill="#fff"/><circle cx="26" cy="16" r="2.6" fill="#fff"/><path d="M12 24q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Joueurs</span></button>
-    <button class="tile t-blue"><svg viewBox="0 0 40 40"><path d="M24 2 8 22h9l-3 16 18-22h-10z" fill="#fff" stroke="#0f6a96" stroke-width="2" stroke-linejoin="round"/></svg><span>Inventaire</span></button>
     <button class="tile t-purple" id="techBtn"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Tech. spé. &amp; EG</span></button>
-    <button class="tile t-green" id="stratBtn"><svg viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="28" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 6v28M3 20h34" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Stratégie</span></button>
+    <button class="tile t-green" id="stratBtn"><svg viewBox="0 0 40 40"><rect x="3" y="6" width="34" height="28" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M20 6v28M3 20h34" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="6" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Multijoueurs</span></button>
     <button class="tile t-orange" id="infoBtn"><svg viewBox="0 0 40 40"><circle cx="17" cy="17" r="11" fill="#ffe9b8" stroke="#fff" stroke-width="3"/><path d="M26 26l11 11" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span>Infos</span></button>
-    <button class="tile t-sky"><svg viewBox="0 0 40 40"><path d="M8 8l8-4 4 6 4-6 8 4 4 12-6 2v14H10V22l-6-2z" fill="#3a63d8" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Sauvegarder</span></button>
+    <button class="tile t-sky" id="optBtn" type="button"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ff3b2e" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="16" r="2.6" fill="#fff"/><circle cx="26" cy="16" r="2.6" fill="#fff"/><path d="M12 24q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Profil</span></button>
   </div>
-  <div class="band">Options de jeu</div>
+  <div class="band">Profil</div>
   <div class="bdraw" id="bdraw" hidden role="group" aria-label="Actions sur la technique"><div class="title"><i></i>Tech. spé. &amp; EG</div>
     <div class="bbtns">
       <button class="bbtn t-blue" id="drewatch" hidden>Revoir</button>
@@ -255,8 +163,8 @@ button.irow i.gav{display:block}
     </div>
   </div>
   <div class="ipage" id="ipage" hidden role="dialog" aria-label="Infos"></div>
-  <div class="ppage" id="ppage" hidden role="dialog" aria-label="Options"></div>
-  <div class="ppage" id="gpage" hidden role="dialog" aria-label="Stratégie"></div>
+  <div class="ppage" id="ppage" hidden role="dialog" aria-label="Profil"></div>
+  <div class="ppage" id="gpage" hidden role="dialog" aria-label="Multijoueurs"></div>
   <div class="foot">
     <div class="stats">
       <div class="stat"><span>Motivation</span><em>0 p</em></div>
@@ -266,7 +174,6 @@ button.irow i.gav{display:block}
 </div></section>
 
 <section class="screen" id="team" aria-label="Équipe"><div class="in">
-  <div class="cards" id="cards"></div>
   <div class="tdraw" id="tdraw" hidden role="dialog" aria-label="Technique tirée">
     <div class="ttitle" id="dname"></div>
     <div class="tpanel">
@@ -277,7 +184,7 @@ button.irow i.gav{display:block}
       </div>
     </div>
     <div class="tdesc" id="ddesc"></div>
-    <div class="tcap">Utilisez les boutons de l’écran du bas.</div>
+    <div class="tcap">Utilisez les boutons ci-dessous.</div>
   </div>
   <div class="ilist" id="ilist" hidden></div>
   <div class="pview" id="pview" hidden aria-label="Profil du compte">
@@ -290,7 +197,7 @@ button.irow i.gav{display:block}
       </div>
     </div>
     <div class="tdesc">Ton profil est enregistré automatiquement.</div>
-    <div class="tcap">Modifie ton profil sur l’écran du bas.</div>
+    <div class="tcap">Modifie ton profil ci-dessous.</div>
   </div>
   <div class="pview" id="gview" hidden aria-live="polite">
     <div class="ttitle" id="gtitle"></div>
@@ -318,8 +225,7 @@ button.irow i.gav{display:block}
 </div>
 
 <script>
-document.getElementById("cards").innerHTML=[1,2,3,4,5].map(function(){
-return '<div class="card empty"><div class="cb"><div class="face"></div></div></div>';}).join("");
+
 var RAW="D\tThe Wall|Killer Slide|Coil Turn|Earthquake|Quick Draw|Spider Web|Cyclone|Fake Ball|Shadow Stitch|Sumo Stomp|Horn Train|Hurricane Arrows|Spinning Cut|Defence Scan|Ghost Pull|Doppelganger|Bamboo Pattern|Harvest|Divine Stamp|Mega Quake|Blade Attack|About Face|Shooting Star|Land of Ice|Clone Defence|Circus Block|Heavy Mettle|The Tower|Photon Crash|Gravitation|Dual Storm|Supreme Spin|Fake Bomber|Volcano Cut|Stone Wall|Super Sumo Stomp|Planet Shield|Sigma Zone|Double Cyclone|No Escape|Flame Dance|Asteroid Belt|Body Shield|Perimeter Zone|Mega Wall|Road Roller|Sleeping Dust|Ignited Steal|Whale Guard\nD\tWhirlwind Force|Mad Express|Frozen Steal|Perfect Tower|Diabolical Cut|Snow Angel|Barbarian Shield|Ground Quake|Desert Blast|Am-Bush|Gravestone|Racing Flame|Iron Wall|Power Charge|Vac Attack|Yo-Yo Ball|Rolling Slide|Stone Prison|The Mountain|Zigzag Flame|Dawnrise|Duskfall|Mystifying Mist|Hunter's Net|Runaway Train|Whirlpool|Card Shark|Thief's Eye|Cyclone Sprint|Ozone Flayer|Killer Whale|Pancake Defence|Slice and Dice|Pincer Pinch|Spatial Portal|Jumbo Sandwich|Master Stroke|Solar Surprise|Side Swipe|Great Wall|Mystic Mist|Wall of Atlantis|Dragon Storm|Titanic Slam|Grand Finale|Scattershot|Dark Space|Fractal Repeller|Hyper-Swiper|Pterrordactyl Swoop\nD\tTesla Coil|Oglitteration|Jungle Jam|Magnetism|Asterocks|La Flamme|Goopy Gloopy Goo|Fire Drill|Overnight Fortress|Floral Fiesta|Okehazama Ravine|Acrobotics|Skytree Hop|Electric Impedance|Particle Accelerator|Valkyrie's Signal|Tortoise Shield|Aurora Arrow|Hunter's Spear|Shadow Guard|Feather Duster|Sordid Thorns|Defence Equation|Fancy-Footwork|Trina Tumble|Copy Cut|Willy-Willy|Maestro's Call|Center Scythe Slice|Warsaw|Under Miner|Waterfall|Volcanic Flight|Bindweed|Stealth Step|Rock Hammer|Judgment Ray|Phalanx|Psychic Lift|Logicstical Sync|Fox Mirage|Flamey Mirage|Owl Swipe|Horned Owl Swipe|Ratel Claw|Kulupe Claw|Gyorom Claw|Buffalo Crusher|Gandoran Crusher|Dandrol Crusher\nD\tDolphanus Splash|Garius Bounce|Gyrius Bounce|Twister Trap|Gravity Cage|Containment Field|Frankenstun|Easter Island Header|Wall for One|Ursa Binder|Formidable Fortress|Tornado Barrier|Red Hot Shower|Last Lion of Defence|Twirling Turtle|Foil Formula|Deep Diver|Fortress of Despair|The Stronghold|Kraken Seaquake|Vigorous Stomp|Runaway Bull|Metal Hammer|Dark Mist|Dramatic Swipe\nG\tGod Hand|Power Shield|Fireball Knuckle|Shot Pocket|Warp Space|Counter Strike|Sliding Goal|Triple Defence|Pressure Punch|Tornado Catch|Toughness Block|Full Power Shield|Wood Chopper|Whirlwind|Rocket Kobushi|Wild Claw|Gigant Wall|Mistral|Killer Blade|Tsunami Wall|Blazing Knuckle|Majin the Hand|Infinite Wall\nG\tMugen the Hand|Utter Gutsiness Catch|Fireball Head|Aurora Curtain|Table-Turner|Flame Breath|Beast Fang|Drill Smasher|Clone Block|Claw Slash|Dual Smash|Double Rocket|Flower Power|Swan Dive|Triple God Hand|Black Hole|Safety First|Wormhole|Temporal Wall|Procyon Net|Fist of Justice|Burnout|Ice Block|God Hand EV|Dimensional Hand|Hammer of Fury|Soul Hand|God Hand X|Fiend Hand|God Catch|God Catch FT|Storm Rider|Flash Upper|Nitro Slap|Barrier Reef|Giant Spider|Galatyn|Colosseum Guard|Million Hands|Capoeira Grab|The Stinger|Shot Trap|Card Protector|High Voltage|Omega Hand|Electric Trap|Celestial Zone|The End\nG\tNeedle Hammer|Anchors Aweigh|Fingers of Gaia|Combustion Catch|Close Counter|Whip Crack|Crystal Barrier|Shadow Catch|Somersault Stamp|Ultrasonic|Power Spike|Shot Stopper|God Hand V|All-Star|Snakebite|Capable Hands|Bridge to Nowhere|Gravity Point|Titanic Shield|Giga Knuckle Sandwich|Crown Fire|Inferno Fist|Lucky Dice|Crimson Sphere|Majin the Great|Stomper Stopper|Breath Taker|White Hole|Negative Feedback|Gyro-Blocker|Psychlone|Fist Beam|Rotary Sander|Jumping Whack|Dust Devil|Double God Hand|Song of the Three Kingdoms|Crescent Cross|Penguin the Hand|Rejection|Shadow Hand|Gigabite Geyser|Stop it Poppet|Superior Crayon Power|Wild Dunk|Twist 'n' Clout|Crocodile Crush|Burnout Burst|Menace Elbow\nG\tSand Blaster|Hydro Breath|Volcano Head|Venus Balltrap|Bounce Handler|Claw de Force|Goal Gobbler|Bastion Block|Dark Reversal|We Have Liftoff!|Dragon Rage Dunk|Mammoth Stomp|Magnatas Stomp|Dolmega Stomp|Delpinus Sonar|Dalphonus Sonar|Gorius Swing|Mossfii Burst|Kosfii Burst|Gigiras Shield|Grimron Shield|Angydra Combo|Saranarja Combo|Cerbegyra Combo|Maelstrom the Hand|Mermaid's Veil|Fur Trapper|Desecrater|Lunar Eclipse|Grabber Arm|Savage Beast Fang|Mega Majin|Diamond Igloo|Force Shield|Majin Merge|Wetsuit|Sun Block|Diamond Knuckle|Diamond Hand|Pinch and Save|Tricera Stops|Burning Bulwark|Shadow Shield|Marinara Barrier|Sauced-up Marinara Barrier|Majin the Wave|Aegis Protocol|Maw-Ment of Truth\nG\tRaiser Blade|Mega Majin Trio|Behind Bars|God Hand of Friendship|Fantastic Save|Diamond Arm|Super God Hand|Icy Grace|Cyber Realm|Stillness Drip|Gravity Dune|Silent Inkstroke|Royal Shield|Tiger God Hand|Sacred Embrace|Divine Deflectors|Mama's Helping Hand\nO\tClone Faker|Flurry Dash|Whirlwind Twister|Illusory Ball|Dash Accelerator|Rolling Hell|Scorching Tackle|Zigzag Spark|Rodeo Clown|Black Magic|Super Armadillo|Poison Fog|Attack Scan|Bewildered|Boost Glider|Afterimage|Mole Fake|Whirlwind Cut|Monkey Turn|Heaven's Time|Foul Offence|Dash Storm|Moonsault|Magic|Deceptor Dribble|Invisible Fake|Gale Dash|Three-Legged Rush|Aurora Dribble|Double Touch|Dual Pass|Bubble Gum\nO\tPrima Donna|Armadillo Circus|Foul Offence 2|Triple Dash|Lightning Bolt|Aikido|Mole Shuffle|Dark Whirlwind|Warp Drive|Meteor Shower|Southern Cross|Ribbon Shower|Big Fan|Flame Veil|Water Veil|Field of Force|Kangaroo Kick|Heel Drop|Bewilder Blast|The Ikaros|Wind God's Dance|Card Slap|Matador Feint|Super Elastico|Echo Ball|Liar Shot|Air Ride|Foul Offence 3|Dog Run|Sub-Terfuge|Ultra Moon|Angel Ball|Devil Ball|Pyrokinetic|Log Roll|Big Ball Trick|Grand Slam|Future Eye|Dragster|Hey Presto|Easy Breezy|Frosticle|Boomerang Bluff|Pyroclastic|Blast Mine|Criss-Cross|Ball Lightning|Dance on Air|Warp Step|Fugue Wave\nO\tRising Dragon|Athena's Anthem|Seal Matrix|Acrobatic Keep|Hyperdrive|Black Briars|Back Slash|Rat-a-Tat Pass|Pegasus Bolt|Heart Beat|Spin Out|Tornado Tunnel|Guided Collide|Transporter Device|Eye of the Storm|Bungee Ball Burst|Plasma Cut|Swallow Counter|Black Tide Ride|Sword of the King|Format Disk|In-Line Stampede|Easy Breezy Kid|Decoy Deploy|Air Cut|The Tempest|Forked Edge|Shadow Sword|Burning Claws|Demon's Bolt|Hoopsie-Daisy|Menacing Glare|Burning Bomb|Z Slash|Desert Drift|Low Scythe Slice|Silk Road|Major Miner|Hydro Flow|Magmire|Mushroom Hop|Holograb|Jackknife|Shiny Feathers|Atlas Sword|Psi Arrow|Look! UFO|Diffusal Chord|Verdure Vortex|Horse Sprint\nO\tUnivolt Sprint|Peacock Radiance|Phoenichias Radiance|Brachias Radiance|Grizzly Smash|Moon Bear Smash|Gryphbang Smash|Serow Cabriole|Redio Cabriole|Pamerio Cabriole|Dohma Driller|Zooma Driller|Gusfii Bomb|Pegasus Charge|Crimson Pegasus Charge|Flash Dash|Sparky Spin|Divine Dummy|Starstruck|Bull Steam Ahead|Short Circuit|Dazzling Carnival|Endeavor Rush|Grand Glow|Niagara Falls|Ghoulish Glare|Marshal's Light|Peaky Breezy|Matrix Eye|Falcon Counter|Frost Finesse|Hoopsie-Loop|Phantasm Dribble|Look! A Rice Ball|Amp Beat\nS\tInazuma Drop|Twin Boost|Fire Tornado|Wrath Shot|Inazuma-1|Dragon Crash|Grenade Shot|Death Zone|Phantom Shot|Hawk Shot|Meteor Attack|Snake Shot|Spinning Shot|Comet Shot\nS\tRolling Kick|Clone Shot|Dynamite Shot|Patriot Shot|Spiral Shot|Freeze Shot|Cross Drive|Teleport Shot|Psycho Shot|Condor Dive|Run Ball Run|Triangle Z|Utter Gutsiness Bat|Reflect Buster|Kung Fu Header|Shine Drive|Divine Arrows|Back Tornado|Tarzan Kick|God Knows|Dragon Tornado|Dirt Ball|Fire Rooster|Inazuma Break|The Galaxy|Emperor Penguin No. 2|The Phoenix|Baby Corodragon|Dark Tornado|Eternal Blizzard|Fireball Storm|Tsunami Boost|Death Zone 2|The Earth|Rainbow Arc|Astro Break|Meteor Blade|Acrobat Bomber|Kung Fu Fighting|Double Grenade|Gyro Head|Revolution V|Heel Kick|Dragon Cannon|Dual Strike|Legendary Wolf|Emperor Penguin No. 1|Bed of Roses|Utter Gutsiness Club|Double Wrath Shot\nS\tGungnir|Land Dragon|Tri-Pegasus|Inazuma-1 Drop|Ganymede Ray|Leaping Thunder|Eagle Buster|Butterfly Trance|Cosmic Blast|Gaia Break|Spectacle Crash|Twin Boost F|Double Tornado|Atomic Flare|Security Shot|Supernova|Space Penguin|Wyvern Crash|Wyvern Blizzard|Fire Blizzard|Dark Phoenix|Triple Boost|Neo Galaxy|Assault Shot|God Break|Megaton Head|Steeple Shot|Northern Impact|Cross Fire|Tiger Drive|Excalibur|Hellfire|The Typhoon|Whirlwind Drop|Thunder Beast|Tiger Storm|Dragon Slayer|Gladius Arch|Emperor Penguin No. 3|Grand Fenrir|Odin Sword|Heavenly Drive|Samba Strike|The Dawn|Big Bang|The Hurricane|Megalodon|Paladin Strike|Banana Shot\nS\tThe Tube|Gunshot|Fireball Screw|Mirage Shot|Pegasus Shot|Unicorn Boost|Jet Stream|Grand Fire|Brave Shot|Chaos Break|Astro Gate|Double Jaw|Eiffel Tower|Slingshot|Sweet Deal|Emperor Penguin X|RC Shot|X Blast|Almighty Cannon|Dark Matter|Shadow Ray|Maximum Fire|Prime Legend|Doom Rain|Doom Spear|Doom Break|Celestial Smash|Clone Death Zone|Clone Penguin|Zephyr Shot|Doomsword Slash|Emperor Penguin 7|Jumping Jack|Katana Kick|Bouncing Bomb|Headbanger|Warhead|Ballista Barrage|Triangle ZZ|Optimal Trajectory|Fortissimo|Doom Dive Drive|Will-o'-the-Wisp Shot|Dinosaur Roar|Sonic Shot|Entropic Arrows|Brimstone Rain|Flying Fish|Sidewinder\nS\tSupernatural Strike|White Hurricane|Zero Magnum|Dark Energy Star|Triple Threat|Snowstorm Leopard|Elemental Destroyer|Black Ash|Rainbow Bubble Burst|Dragon's Tail|Fire Tornado DD|Lancelot Lunge|Atomic Harmonic|Thunderclaw|Magician's Box|Pegasus Punch|Icicle Road|Roc and Roll|Trident Torpedo|Solar Flare|Bushin Blades|White Breath|Executioner's Axe|Caliburn|Flamberge|Destrier Charge|Checkmate|Dark Reaver|Bouncing Bunny|Spin Meister|Jurassic Jaws|Plasma Ball|Fission and Fusion|Dragon Drive|Asteride|Final Death Zone|Dimensional Deluge|Gaussian Goal|Ephemeral Boost|Matchlock Bullet|Cupid's Arrow|Gigaton Head|Disaster Strike|Accelerator Gears|Supermassive Shot|Falling Planet|Twin Sun Smash|Solar Nexus|Holy Roller\nS\tFlower Plower|Fire Tornado TC|Great Blaster|Splitting Hares|Atomic Spin|Thundertaker|Chrysanthemum Katana|Shell Burst|Dough Ray Me|Fangtasmagoria|Majestic Radiance|Big Bang Slash|Omega Assault|Werewolf Howl|Bloodsucker Bite|Nocturne|No Future|Double Helix|I Am the Almighty|Ultimate Eleven Assault|Firebird Flight|Athenian Assault|Crimson Prison|Shadow Kick|Full Moon Fever|Mortal Smash|Heart's Desire|Parkour Power|Mermaid Smash|Driving Header|Rapid Fire|Bicycle Slash|Gusher Crusher|Tusk Force|Gold Rush|Dust Javelin|Bubble Trouble|Volcanic Rock|Giant Beanstalk|Overclock Spiral|Volcanic Lightning|Magic Amp|Stargazer|Kabuki Break|Loyal Heart Shot|Orbital Drive|Galactic GigaFall|Scream of Eden\nS\tThe Earth: Infinity|Straight Counter|Black Dawn|Twister Tornado|Falcon Glide|Bald Eagle Glide|Wolf Strike|Silver Wolf Strike|Dragnova Strike|Lion Assault|Doruga Assault|Goliger Assault|Belion Whip|Begiran Whip|Pelion Whip|Ixaal Canon|Vairaas Canon|Gooma Inferno|Fire Tornado A|Golden Gull|Polar Bear No. 2|Meteor Strike|Ninja Toad|Flash Dance|Polar Pike|Hot Head|Flying Colours|Daruma Boomer|Fire Lemonade|Centrifugal Blast|Penguin Volley|Perfect Penguin|Royal Lancer|God Alone Knows|Celestial Saw|Ursa Rager|Cold Front|Rabbit Run|Triple Blizzard|The Detonator|Zigzag Zoom|Cosmic Blaster|Heavenly Tianlong|Diamond Ray|Arced Diamond Ray|Triple G Strike|Off-Balance Pisa Kick|Divine Drive|Brawl of the Wild\nS\tOrion's Shade|Capoeira Kick|Cannonball|Solar Flex|Shark Shooter|Super Megaton Head|One for All|Time Trance|Diamond Cutter|Regal Eagle|Double-Trouble|Beyond the Sambadrome|Beyond the Death Zone|Flaming Firebird|Bull Rush|Fizzy Fire Lemonade|Shadow Swarm|Starstriker|Perseus Strike|Penguin Reckoning|Flurry-Go-Round|Last Resort|Last Resort Σ|Last Resort D|Hollow Blare|Bullseye Blaze|Crescent Kick|Emperor Penguin No. 2 feat. Shark|Avenging Eagle|Crack Shot|Icebreaker|Twin Gallop|Inazuma Break CG|Cold Snap|Meteor Blade A|Spring Thunderclap|Sunshine Splitter|Unify|Force Flash|Swirly Shot|Cheat Blaster|Sniper Shot|Shadow Empress|Royal Penguin Parade|Meteoric Fire Tornado|Bahamut Crash|Heavenly Thunder|Solution Boost\nS\tFlying Marlin|Meteoric Fire Tornado V|Legendary Silver Wolf|Luminous Orb";
 var T=[],LB={S:"Tir",O:"Dribble",D:"Défense",G:"Gardien"};
 RAW.split("\n").forEach(function(l){var p=l.split("\t");p[1].split("|").forEach(function(n){T.push([n,LB[p[0]]]);});});
@@ -349,8 +255,9 @@ nm.textContent=FR[norm(n)]||n;nm.classList.toggle("sm",nm.textContent.length>28)
 tg.textContent=cat;tg.className="ttag c-"+cat;
 var fa=FA[norm(n)+"|"+cat];document.getElementById("ddesc").textContent=fa&&FAL[fa]?"Première apparition : "+FAL[fa]:"Voici une technique de "+cat.toLowerCase()+" tirée au sort !";
 showVid(n);showMeta(n,cat);
-document.querySelector(".tcap").textContent=ipg.hidden?"Utilisez les boutons de l’écran du bas.":"Choisis une autre technique sur l’écran du bas.";
-tdr.hidden=false;}
+document.querySelector(".tcap").textContent=ipg.hidden?"Utilisez les boutons ci-dessous.":"Choisis une autre technique ci-dessous.";
+tdr.hidden=false;showTop();}
+function showTop(){requestAnimationFrame(function(){document.getElementById("team").scrollIntoView({block:"nearest"});});}
 function closeDraw(){tdr.hidden=true;bdr.hidden=true;stopVid();document.getElementById("techBtn").focus();}
 document.getElementById("techBtn").addEventListener("click",pick);
 document.getElementById("dagain").addEventListener("click",pick);
@@ -386,17 +293,17 @@ scr.appendChild(sec);});
 if(!scr.firstChild)scr.appendChild(el("div","imsg","Aucune technique pour cette saison (first-appearance.json manquant ?)."));
 ipg.appendChild(scr);}
 function draw(){gvw.hidden=true;
-if(ivw==="jseason"){seasonPageJ();var nj=jTotal(jsel);msg(FULL[jsel],nj<0?"Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.":nj+" joueurs.\nChoisis-en un sur l’écran du bas pour voir sa fiche.");return;}
+if(ivw==="jseason"){seasonPageJ();var nj=jTotal(jsel);msg(FULL[jsel],nj<0?"Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.":nj+" joueurs.\nChoisis-en un ci-dessous pour voir sa fiche.");return;}
 if(ivw==="jtech"){var jt=ORD.map(function(c,i){var n=jTotal(c);return '<button class="tile '+TCLS[i]+'" data-js="'+c+'"><b class="cnt">'+(n<0?"?":n)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
 ipg.classList.remove("season");ipg.innerHTML='<div class="title"><i></i>Joueurs</div><button class="opt" id="iback">Retour</button><div class="grid">'+jt+'</div>';
-msg("Joueurs","Choisis une saison sur l’écran du bas.");return;}
-if(ivw==="season"){seasonPage();msg(FULL[isel],total(isel)+" techniques.\nChoisis-en une sur l’écran du bas pour voir ses infos et sa vidéo.");return;}
+msg("Joueurs","Choisis une saison ci-dessous.");return;}
+if(ivw==="season"){seasonPage();msg(FULL[isel],total(isel)+" techniques.\nChoisis-en une ci-dessous pour voir ses infos et sa vidéo.");return;}
 ipg.classList.remove("season");
 if(ivw==="info"){ipg.innerHTML='<div class="title"><i></i>Infos</div><button class="opt" id="iback">Fermer</button><div class="grid"><button class="tile t-purple" id="itech"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#fff" stroke="#2a1580" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#2a1580"/><path d="M20 12V5M27 17l7-2M24 25l4 6M16 25l-4 6M13 17l-7-2" stroke="#2a1580" stroke-width="2"/></svg><span>Techniques</span></button><button class="tile t-red" id="ijou"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ff3b2e" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="16" r="2.6" fill="#fff"/><circle cx="26" cy="16" r="2.6" fill="#fff"/><path d="M12 24q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Joueurs</span></button></div>';
-msg("Infos","Choisis une rubrique sur l’écran du bas.\nTechniques : toutes les techniques spéciales, saison par saison.\nJoueurs : tous les joueurs, saison par saison.");return;}
+msg("Infos","Choisis une rubrique ci-dessous.\nTechniques : toutes les techniques spéciales, saison par saison.\nJoueurs : tous les joueurs, saison par saison.");return;}
 var tiles=ORD.map(function(c,i){return '<button class="tile '+TCLS[i]+'" data-s="'+c+'"><b class="cnt">'+total(c)+'</b><span>'+SHORT[c]+'</span></button>';}).join("");
 ipg.innerHTML='<div class="title"><i></i>Techniques</div><button class="opt" id="iback">Retour</button><div class="grid">'+tiles+'</div>';
-msg("Techniques","Choisis une saison sur l’écran du bas.");}
+msg("Techniques","Choisis une saison ci-dessous.");}
 function showInfo(v){Promise.all([NP,IP,FP,v==="jtech"||v==="jseason"?loadPlayers():null]).then(function(){build();ivw=v;draw();
 var f=v==="info"?gid("itech"):v==="tech"?ipg.querySelector('[data-s="'+isel+'"]'):v==="jtech"?ipg.querySelector('[data-js="'+jsel+'"]'):gid("iback");if(f)f.focus();});}
 function openInfo(){jHide();closeProfile(true);closeStrat(true);bdr.hidden=true;ipg.hidden=false;showInfo("info");}
@@ -419,8 +326,8 @@ if(p.e)r.appendChild(el("i","ied el-"+p.e));sec.appendChild(r);});scr.appendChil
 if(!scr.firstChild)scr.appendChild(el("div","imsg",B?"Aucun joueur pour cette saison.":"Liste des joueurs introuvable (players.json manquant ?)."));
 ipg.appendChild(scr);}
 function chooseJ(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
-var i=+b.getAttribute("data-pi");jTop("",{tech:i,found:false});
-gid("gdesc").textContent="Présent dans "+(FULL[jGame(i)]||"?");gid("gcap").textContent="Choisis un autre joueur sur l’écran du bas.";}
+var i=+b.getAttribute("data-pi");jTop("",{tech:i,found:false});showTop();
+gid("gdesc").textContent="Présent dans "+(FULL[jGame(i)]||"?");gid("gcap").textContent="Choisis un autre joueur ci-dessous.";}
 function choose(b){[].forEach.call(ipg.querySelectorAll("button.irow"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});
 ilst.hidden=true;sheet(b.getAttribute("data-n"),b.getAttribute("data-c"));gid("ireplay").hidden=rw.hidden;}
 gid("infoBtn").addEventListener("click",openInfo);
@@ -435,8 +342,8 @@ else if(b.hasAttribute("data-s")){isel=b.getAttribute("data-s");showInfo("season
 else if(b.hasAttribute("data-n"))choose(b);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ipg.hidden)goBack();});
 
-/* ---------- Options > Profil ---------- */
-var ppg=gid("ppage"),pvw=gid("pview"),pmode="",PK="ie-profil",PROF={n:"",p:null},PLAYERS=null,PLP=null,ptimer=0;
+/* ---------- Profil ---------- */
+var ppg=gid("ppage"),pvw=gid("pview"),PK="ie-profil",PROF={n:"",p:null},PLAYERS=null,PLP=null,ptimer=0;
 var POSFR={GK:["Gar","Gar"],DF:["Def","Déf"],MF:["Mil","Mil"],FW:["Att","Att"]};
 function okUrl(u){return typeof u==="string"&&/^https:\/\//.test(u);}
 try{var ps=JSON.parse(localStorage.getItem(PK)||"null");
@@ -468,75 +375,31 @@ b.setAttribute("aria-label",p.n);b._p=p;if(PROF.p&&PROF.p.i===p.i){b.classList.a
 b.appendChild(pimg(p.i,"",true));var pf=POSFR[p.p];if(pf)b.appendChild(el("b","pos "+pf[0],pf[1]));b.appendChild(el("span",null,p.n));box.appendChild(b);});
 if(hits.length>MAX)pmsg(box,hits.length+" résultats : seuls les "+MAX+" premiers sont affichés. Précise ta recherche.");}
 function drawProfile(){ppg.textContent="";
-if(pmode==="opt"){ppg.innerHTML='<div class="title"><i></i>Options</div><button class="opt" id="pback">Fermer</button><div class="grid"><button class="tile t-red" id="pprof"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ff3b2e" stroke="#fff" stroke-width="2.5"/><circle cx="14" cy="16" r="2.6" fill="#fff"/><circle cx="26" cy="16" r="2.6" fill="#fff"/><path d="M12 24q8 8 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>Profil</span></button><button class="tile t-orange" id="ptop"><svg viewBox="0 0 40 40"><path d="M20 4l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.4L20 27.6 10.7 32.6l1.9-10.4L5 15l10.4-1.4z" fill="#fff" stroke="#b35a00" stroke-width="2" stroke-linejoin="round"/><text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#b35a00">5</text></svg><span>Top 5</span></button></div>';
-pvw.hidden=true;msg("Options","Choisis une rubrique sur l’écran du bas.\nProfil : ton pseudo et ta photo de profil.\nTop 5 : tes 5 joueurs préférés, affichés sur l’écran principal.");return;}
-if(pmode==="top5"){drawTop5Page();return;}
 ilst.hidden=true;renderProf();pvw.hidden=false;
-ppg.innerHTML='<div class="title"><i></i>Profil</div><button class="opt" id="pback">Retour</button>'+
+ppg.innerHTML='<div class="title"><i></i>Profil</div><button class="opt" id="pback">Fermer</button>'+
 '<div class="pform"><div class="pfield"><label for="pnick">Pseudo</label><input id="pnick" maxlength="16" autocomplete="off" placeholder="Ton pseudo"></div>'+
 '<div class="pfield"><label for="psearch">Photo</label><input id="psearch" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher un joueur…"></div></div>'+
 '<div class="pres" id="pres" aria-live="polite"></div>';
 gid("pnick").value=PROF.n;runSearch();}
-function openProfile(){jHide();closeStrat(true);stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";ppg.hidden=false;pmode="opt";drawProfile();gid("pprof").focus();loadPlayers();}
-function closeProfile(silent){ppg.hidden=true;pvw.hidden=true;ilst.hidden=true;pmode="";if(!silent)gid("optBtn").focus();}
-function backProfile(){if(pmode==="prof"||pmode==="top5"){var from=pmode;pmode="opt";drawProfile();gid(from==="top5"?"ptop":"pprof").focus();}else closeProfile();}
+function openProfile(){jHide();closeStrat(true);stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ilst.hidden=true;ivw="";ppg.hidden=false;drawProfile();gid("pback").focus();}
+function closeProfile(silent){ppg.hidden=true;pvw.hidden=true;ilst.hidden=true;if(!silent)gid("optBtn").focus();}
 gid("optBtn").addEventListener("click",openProfile);
 ppg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
-if(b.id==="pback")backProfile();
-else if(b.id==="pprof"){pmode="prof";drawProfile();gid("psearch").focus();}
-else if(b.id==="ptop"){pmode="top5";drawProfile();gid("tsearch").focus();}
-else if(b.hasAttribute("data-slot")){T5S=+b.getAttribute("data-slot");drawTop5Page();var sb=ppg.querySelector('[data-slot="'+T5S+'"]');if(sb)sb.focus();}
-else if(b.id==="tclear"){T5[T5S]=null;saveTop5();drawTop5Page();}
-else if(b._t){pickTop5(b._t);}
+if(b.id==="pback")closeProfile();
 else if(b._p){PROF.p={n:b._p.n,i:b._p.i};saveProf();
 [].forEach.call(ppg.querySelectorAll(".pick"),function(x){x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b);});}});
 ppg.addEventListener("input",function(e){
 if(e.target.id==="pnick"){PROF.n=e.target.value.slice(0,16);saveProf();}
-else if(e.target.id==="psearch"){clearTimeout(ptimer);ptimer=setTimeout(runSearch,150);}
-else if(e.target.id==="tsearch"){T5Q=e.target.value;clearTimeout(ptimer);ptimer=setTimeout(runTop5Search,150);}});
+else if(e.target.id==="psearch"){clearTimeout(ptimer);ptimer=setTimeout(runSearch,150);}});
 ppg.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.tagName==="INPUT")e.target.blur();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ppg.hidden)backProfile();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ppg.hidden)closeProfile();});
 renderProf();
 
-/* ---------- Options > Top 5 : 5 joueurs affichés sur l’écran principal ---------- */
-var POSNAME={GK:"Gardien",DF:"Défenseur",MF:"Milieu",FW:"Attaquant"},T5K="ie-top5",T5=[null,null,null,null,null],T5S=0,T5Q="";
+var POSNAME={GK:"Gardien",DF:"Défenseur",MF:"Milieu",FW:"Attaquant"};
 function elFR(e){e=deacc(e||"").trim();var M={feu:"Feu",fire:"Feu",foret:"Forêt",wood:"Forêt",forest:"Forêt",vent:"Vent",wind:"Vent",
 montagne:"Montagne",mountain:"Montagne",earth:"Montagne",neant:"Néant",void:"Néant"};return M[e]||"";}
-function cleanT5(x){return x&&okUrl(x.i)?{n:String(x.n||"").slice(0,60),i:x.i,p:POSFR[x.p]?x.p:"",e:elFR(x.e)}:null;}
-try{var t5s=JSON.parse(localStorage.getItem(T5K)||"null");if(Array.isArray(t5s))for(var t5i=0;t5i<5;t5i++)T5[t5i]=cleanT5(t5s[t5i]);}catch(e){}
-function saveTop5(){try{localStorage.setItem(T5K,JSON.stringify(T5));}catch(e){}renderTop5();}
-function renderTop5(){var cs=document.querySelectorAll("#cards .card");T5.forEach(function(p,k){var c=cs[k];if(!c)return;c.textContent="";
-if(!p){c.className="card empty";var cb0=el("div","cb");cb0.appendChild(el("div","face"));c.appendChild(cb0);return;}
-c.className="card";var pf=POSFR[p.p];
-var ch=el("div","ch");ch.appendChild(el("span","cn",p.n));if(pf)ch.appendChild(el("span","pos "+pf[0],pf[1]));c.appendChild(ch);
-var cb=el("div","cb"),f=el("div","face");f.appendChild(pimg(p.i,p.n));cb.appendChild(f);
-var v=el("div","val");[["",p.e?"el-"+p.e:"",p.e||"Élément ?",p.e?"el-"+p.e:"","Type"],[pf?pf[1].charAt(0):"?",pf?pf[0]:"",POSNAME[p.p]||"Poste ?","","Poste"]].forEach(function(x){
-var r=el("div","row");r.title=x[4];var lb=el("b",x[1],x[0]);lb.setAttribute("aria-hidden","true");r.appendChild(lb);var sp=el("span",x[3],x[2]);sp.setAttribute("aria-label",x[4]+" : "+x[2]);r.appendChild(sp);v.appendChild(r);});cb.appendChild(v);c.appendChild(cb);
-var cf=el("div","cf");cf.appendChild(el("span",null,"TOP"));cf.appendChild(el("em",null,String(k+1)));c.appendChild(cf);});}
-function drawTop5Page(){ppg.textContent="";stopVid();tdr.hidden=true;pvw.hidden=true;ilst.hidden=true;
-ppg.innerHTML='<div class="title"><i></i>Top 5</div><button class="opt" id="pback">Retour</button>';
-var sl=el("div","tslots");T5.forEach(function(p,k){var b=el("button","tslot"+(k===T5S?" sel":""));b.type="button";b.setAttribute("data-slot",k);
-b.setAttribute("aria-pressed",k===T5S);b.setAttribute("aria-label","Place "+(k+1)+(p?" : "+p.n:" : vide"));
-if(p){b.appendChild(pimg(p.i,""));b.appendChild(el("em",null,String(k+1)));}else b.appendChild(el("span",null,String(k+1)));sl.appendChild(b);});ppg.appendChild(sl);
-var cur=T5[T5S],ts=el("div","tsel");ts.appendChild(el("span",null,"Place "+(T5S+1)+" : "+(cur?cur.n:"vide")+" · choisis un joueur"));
-if(cur){var rm=el("button",null,"Retirer");rm.id="tclear";rm.type="button";ts.appendChild(rm);}ppg.appendChild(ts);
-var fm=el("div","pform");fm.innerHTML='<div class="pfield"><label for="tsearch">Joueur</label><input id="tsearch" type="search" autocomplete="off" spellcheck="false" placeholder="Chercher un joueur…"></div>';ppg.appendChild(fm);
-var rs=el("div","pres");rs.id="tres";rs.setAttribute("aria-live","polite");ppg.appendChild(rs);gid("tsearch").value=T5Q;runTop5Search();}
-function runTop5Search(){var box=gid("tres"),inp=gid("tsearch");if(!box||!inp)return;box.textContent="";
-if(!PLAYERS){pmsg(box,"Chargement des joueurs…");loadPlayers().then(runTop5Search);return;}
-if(!PLAYERS.length){pmsg(box,"Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.");return;}
-var q=deacc(inp.value.trim());if(q.length<2){pmsg(box,"Tape au moins 2 lettres du nom d’un joueur.\nIl ira à la place "+(T5S+1)+".");return;}
-var terms=q.split(/\s+/),hits=PLAYERS.filter(function(p){return terms.every(function(t){return p.k.indexOf(t)>=0;});});
-if(!hits.length){pmsg(box,"Aucun joueur ne correspond à « "+inp.value.trim()+" ».");return;}
-hits.slice(0,60).forEach(function(p){var b=el("button","pick");b.type="button";b.title=p.n;b.setAttribute("aria-label",p.n);b._t=p;
-if(T5.some(function(x){return x&&x.i===p.i;}))b.classList.add("sel");b.appendChild(pimg(p.i,"",true));
-var pf=POSFR[p.p];if(pf)b.appendChild(el("b","pos "+pf[0],pf[1]));if(p.e)b.appendChild(el("i","ied el-"+p.e));b.appendChild(el("span",null,p.n));box.appendChild(b);});
-if(hits.length>60)pmsg(box,hits.length+" résultats : seuls les 60 premiers sont affichés. Précise ta recherche.");}
-function pickTop5(p){T5.forEach(function(x,k){if(x&&x.i===p.i)T5[k]=null;});T5[T5S]={n:p.n,i:p.i,p:p.p,e:p.e};saveTop5();
-var nx=-1;for(var k=1;k<=5;k++){if(!T5[(T5S+k)%5]){nx=(T5S+k)%5;break;}}if(nx>=0)T5S=nx;T5Q="";drawTop5Page();gid("tsearch").focus();}
-renderTop5();
 
-/* ---------- Stratégie > Groupe multijoueur (PeerJS, sans serveur à soi) ---------- */
+/* ---------- Multijoueurs > Groupe multijoueur (PeerJS, sans serveur à soi) ---------- */
 var gpg=gid("gpage"),gvw=gid("gview"),GMAX=8,GPRE="iechrono-gr-",PEERJS=null;
 var G={peer:null,host:false,code:"",me:"",conns:[],conn:null,members:[],view:"menu",sel:null,err:"",tmo:0};
 function loadPeerJS(){if(window.Peer)return Promise.resolve();if(!PEERJS)PEERJS=new Promise(function(ok,ko){
@@ -595,7 +458,7 @@ var m=null;G.members.forEach(function(x){if(x.id===G.sel)m=x;});
 if(m){t.textContent="Profil de "+(m.n||"Joueur");var av=el("div","pav");if(m.i)av.appendChild(pimg(m.i,m.pn));c.appendChild(av);
 var info=el("div","pinfo");[["Pseudo",m.n||"Joueur"],["Photo de profil",m.pn||"Aucune"],["Rôle",(m.host?"Hôte":"Membre")+(m.id===G.me?" (toi)":"")]].forEach(function(x){
 var b=el("div","dm");b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));info.appendChild(b);});c.appendChild(info);
-d.textContent="Groupe "+G.code+" · "+G.members.length+" joueur"+(G.members.length>1?"s":"");cap.textContent="Touche un autre joueur sur l’écran du bas.";return;}
+d.textContent="Groupe "+G.code+" · "+G.members.length+" joueur"+(G.members.length>1?"s":"");cap.textContent="Touche un autre joueur ci-dessous.";return;}
 t.textContent="Groupe multijoueur";var box=el("div","gcodebig");box.appendChild(el("small",null,"Code du groupe"));box.appendChild(el("b",null,G.code));
 box.appendChild(el("small",null,G.host?"Donne ce code à l’autre joueur : il l’entre dans « Rejoindre un groupe ».":"Tu as rejoint ce groupe."));c.appendChild(box);
 d.textContent=G.members.length+" joueur"+(G.members.length>1?"s":"")+" dans le groupe"+(G.host?" · garde cette page ouverte":"");
@@ -607,7 +470,7 @@ if(G.view==="group"){ilst.hidden=true;gvw.hidden=false;gTop();
 gpg.innerHTML='<div class="title"><i></i>Groupe</div><button class="opt" id="gclose">Fermer</button><button class="opt" id="gleave">Quitter</button>';
 var band=el("button","gband");band.id="gcopy";band.type="button";band.appendChild(el("span",null,"Code"));band.appendChild(el("b",null,G.code));band.appendChild(el("span",null,"(copier)"));gpg.appendChild(band);
 var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-purple","Partie en cours › Jouer");bg.id="ggame";ctl.appendChild(bg);}
-else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs · Célèbres"],["gstartja","t-blue","Lancer Joueurs · Tous"]].forEach(function(x){
+else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs"]].forEach(function(x){
 var bs=el("button","bbtn "+x[1],x[2]);bs.id=x[0];if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);});}
 else ctl.appendChild(el("div","imsg","L’hôte peut lancer une partie de Tech. spé. ou de Joueurs."));
 gpg.appendChild(ctl);
@@ -618,15 +481,15 @@ var tags=[];if(m.host)tags.push("Hôte");if(m.id===G.me)tags.push("Toi");if(tags
 if(G.members.length<2)sec.appendChild(el("div","imsg",G.host?"En attente d’un autre joueur…":"En attente…"));
 sc.appendChild(sec);gpg.appendChild(sc);return;}
 gvw.hidden=true;
-if(G.view==="wait"){gpg.innerHTML='<div class="title"><i></i>Stratégie</div><div class="gflow"><div class="imsg">Connexion en cours…</div><button class="bbtn t-red" id="gcancel">Annuler</button></div>';
+if(G.view==="wait"){gpg.innerHTML='<div class="title"><i></i>Multijoueurs</div><div class="gflow"><div class="imsg">Connexion en cours…</div><button class="bbtn t-red" id="gcancel">Annuler</button></div>';
 msg("Jeu en multi","Connexion au serveur de mise en relation…");return;}
 if(G.view==="join"){gpg.innerHTML='<div class="title"><i></i>Rejoindre un groupe</div><button class="opt" id="gback">Retour</button>'+
 '<div class="pform"><div class="pfield"><label for="gcodein">Code</label><input id="gcodein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div></div>'+
 '<div class="gflow"><button class="bbtn t-blue" id="gjoin">Rejoindre</button></div>';
 if(err)gpg.lastChild.appendChild(el("div","imsg",err));
 msg("Rejoindre un groupe","Entre le code de 6 caractères donné par le joueur qui a créé le groupe.");return;}
-gpg.innerHTML='<div class="title"><i></i>Stratégie</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
-msg("Jeu en multi",err||"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nJeux : Tech. spé. (deviner la technique secrète)\net Joueurs (deviner le joueur secret).\n\nTon pseudo et ta photo viennent de Options › Profil.");}
+gpg.innerHTML='<div class="title"><i></i>Multijoueurs</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
+msg("Jeu en multi",err||"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nJeux : Tech. spé. (deviner la technique secrète)\net Joueurs (deviner le joueur secret).\n\nTon pseudo et ta photo viennent de le menu Profil.");}
 function openStrat(){jHide();stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ivw="";closeProfile(true);
 gpg.hidden=false;if(G.view==="guess")G.view="game";if(["group","wait","game"].indexOf(G.view)<0)G.view="menu";drawG();var f=gid("gcreate")||gid("gclose");if(f)f.focus();}
 function closeStrat(silent){if(gpg.hidden)return;if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid("stratBtn").focus();}
@@ -641,7 +504,6 @@ else if(b.id==="gcancel"){gReset();G.view="menu";drawG();}
 else if(b.id==="gleave")leaveGroup();
 else if(b.id==="gstart")sOpen({mode:"tech",pool:""});
 else if(b.id==="gstartjf")sOpen({mode:"joueur",pool:"fam"});
-else if(b.id==="gstartja")sOpen({mode:"joueur",pool:"all"});
 else if(b.id==="grestart")sOpen(G.last||{mode:"tech",pool:""});
 else if(b.id==="gstop")hostStop();
 else if(b.id==="ggame"){G.view="game";drawG();}
@@ -680,7 +542,7 @@ function gKey(i,m){return isJ(m)?PLAYERS[i].k:norm(T[i][0]);}
 function hostStart(mode,pool){if(!G.host||G.members.length<2)return;mode=isJ(mode)?"joueur":"tech";
 Promise.all([NP,FP,isJ(mode)?loadPlayers():null]).then(function(){var P;
 if(isJ(mode)){if(!PLAYERS||!PLAYERS.length){G.flash="Liste des joueurs introuvable : ajoute players.json à côté de index.html.";if(!gpg.hidden)drawG();return;}
-P=jPool(pool==="all"?"all":"fam");if(P.length<G.members.length)P=jPool("all");if(P.length<G.members.length)P=jPools().all;}else{P=tPool();if(P.length<G.members.length)P=POOL;}
+P=jPool("fam");if(P.length<G.members.length)P=jPools().fam;}else{P=tPool();if(P.length<G.members.length)P=POOL;}
 G.last={mode:mode,pool:pool||""};
 var used={},ids=G.members.map(function(m){return m.id;});G.assign={};
 ids.forEach(function(id){var i,k=0;do{i=P[Math.floor(Math.random()*P.length)];k++;}while(used[gKey(i,mode)]&&k<500);used[gKey(i,mode)]=1;G.assign[id]=i;});
@@ -741,7 +603,7 @@ t.textContent=pl?pl.n:"Joueur ?";var av=el("div","pav");if(pl)av.appendChild(pim
 var info=el("div","pinfo");[["Poste",pl&&POSNAME[pl.p]||"?"],["Élément",pl&&pl.e||"?",pl&&pl.e?"el-"+pl.e:""],["Jeu",SHORT[jGame(p.tech)]||"?"],["Équipe",teamOf(pl,jGame(p.tech))]].forEach(function(x){
 var b=el("div","dm "+(x[2]||""));b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));info.appendChild(b);});c.appendChild(info);
 d.textContent=id===G.me?"Ton joueur secret":"Joueur de "+mName(id)+(p.found?" (trouvé)":"");
-cap.textContent=id===G.me?"Réponds aux questions des autres sans dire son nom !":"Touche un joueur sur l’écran du bas.";}
+cap.textContent=id===G.me?"Réponds aux questions des autres sans dire son nom !":"Touche un joueur ci-dessous.";}
 function gGameTop(){var g=G.game,id=G.gsel||G.me,p=null;g.list.forEach(function(x){if(x.id===id)p=x;});
 if(!p||p.tech<0){if(gInGame()&&g.mine>=0){id=G.me;p={id:G.me,tech:g.mine};}else p=null;}
 if(!p){stopVid();tdr.hidden=true;gvw.hidden=true;msg(isJ(g.mode)?"Joueurs en multi":"Tech. spé. en multi","Une partie est en cours.\nTu pourras jouer à la prochaine !");return;}
@@ -779,7 +641,7 @@ function jPick(){loadPlayers().then(function(){
 if(!PLAYERS||!PLAYERS.length){closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;jdr.hidden=false;gvw.hidden=true;msg("Joueurs","Liste des joueurs introuvable.\nAjoute le fichier players.json à côté de index.html.");gid("jclose").focus();return;}
 var P=jPool("all"),i;do{i=P[Math.floor(Math.random()*P.length)];}while(i===jlast&&P.length>1);jlast=i;
 closeStrat(true);closeProfile(true);ipg.hidden=true;ivw="";bdr.hidden=true;
-jTop("",{tech:i,found:false});gid("gdesc").textContent="Voici un joueur tiré au sort !";gid("gcap").textContent="Utilise les boutons de l’écran du bas.";
+jTop("",{tech:i,found:false});gid("gdesc").textContent="Voici un joueur tiré au sort !";gid("gcap").textContent="Utilise les boutons ci-dessous.";
 jdr.hidden=false;gid("jagain").focus();});}
 function jCloseSolo(){jdr.hidden=true;gvw.hidden=true;ilst.hidden=true;gid("joueursBtn").focus();}
 gid("joueursBtn").addEventListener("click",jPick);
@@ -802,20 +664,20 @@ function tPool(){var P=POOL.filter(function(i){return gOk("tech",tGame(i));});re
 /* un exemplaire par nom : la 1re version parmi les jeux cochés */
 function jPool(kind){var J=jPools(),seen={},out=[];
 PLAYERS.forEach(function(p,i){if(seen[p.k]||!gOk("joueur",jGame(i)))return;if(kind==="fam"&&J.cnt[p.k]<2)return;seen[p.k]=1;out.push(i);});
-return out.length?out:kind==="fam"?jPool("all"):J.all;}
+return out.length?out:kind==="fam"?J.fam:J.all;}
 var sm=gid("smodal"),sbody=gid("sbody"),SM={back:null,note:"",cnt:null,launch:null};
-function sCounts(){if(SM.cnt)return SM.cnt;var c={tech:{},joueur:{}},seen={};
+function sCounts(){if(SM.cnt)return SM.cnt;var c={tech:{},joueur:{},fam:{}},seen={};
 POOL.forEach(function(i){var g=tGame(i);if(g)c.tech[g]=(c.tech[g]||0)+1;});
-if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;});
+if(PLAYERS&&PLAYERS.length===JN)PLAYERS.forEach(function(p,i){var g=jGame(i),k=g+"|"+p.k;if(seen[k])return;seen[k]=1;c.joueur[g]=(c.joueur[g]||0)+1;if(jPools().cnt[p.k]>=2)c.fam[g]=(c.fam[g]||0)+1;});
 SM.cnt=c;return c;}
 function sOpen(launch){SM.launch=launch&&launch.mode?launch:null;Promise.all([NP,FP,loadPlayers()]).then(function(){SM.back=document.activeElement;SM.note="";gid("stitle").textContent=SM.launch?"Choix des jeux":"Jeux tirés au sort";sm.hidden=false;sDraw();var f=gid("slaunch")||gid("sclose");f.focus();});}
 function sClose(){if(sm.hidden)return;sm.hidden=true;if(!gpg.hidden&&G.view==="group")drawG();if(SM.back&&SM.back.isConnected)SM.back.focus();}
 function sDraw(){var c=sCounts(),keep=sbody.scrollTop;sbody.textContent="";
 [["tech","Tech. spé.","technique"],["joueur","Joueurs","joueur"]].forEach(function(x){if(SM.launch&&SM.launch.mode!==x[0])return;var m=x[0],sec=el("div","ssec"),h=el("h3",null,x[1]);
-var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool("all").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
+var n=m==="tech"?tPool().length:PLAYERS&&PLAYERS.length?jPool(SM.launch?"fam":"all").length:0;h.appendChild(el("small",null,n+" "+x[2]+(n>1?"s":"")+" possible"+(n>1?"s":"")));sec.appendChild(h);
 var ch=el("div","nchips");ORD.forEach(function(g,k){var on=GS[m].indexOf(g)>=0,b=el("button","nc"+(on?" s1":""),SHORT[g]);b.type="button";
 b.style.setProperty("--c",NG[4].items[k][1]);b.setAttribute("data-sg",m+"|"+g);b.setAttribute("aria-pressed",on);b.title=FULL[g];
-if(c[m][g]!=null)b.appendChild(el("small",null,String(c[m][g])));ch.appendChild(b);});sec.appendChild(ch);
+var nb=SM.launch&&m==="joueur"?c.fam[g]:c[m][g];if(nb!=null)b.appendChild(el("small",null,String(nb)));ch.appendChild(b);});sec.appendChild(ch);
 var ac=el("div","sacts"),all=el("button","nclear","Tout cocher");all.type="button";all.setAttribute("data-sa",m);ac.appendChild(all);sec.appendChild(ac);
 if(m==="joueur"&&!(PLAYERS&&PLAYERS.length===JN))sec.appendChild(el("div","nlegend","Le jeu des joueurs est inconnu pour cette version de players.json : tous les joueurs restent tirables."));
 sbody.appendChild(sec);});
