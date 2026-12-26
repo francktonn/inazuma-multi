@@ -415,12 +415,11 @@ function elFR(e){e=deacc(e||"").trim();var M={feu:"Feu",fire:"Feu",foret:"Forêt
 montagne:"Montagne",mountain:"Montagne",earth:"Montagne",neant:"Néant",void:"Néant"};return M[e]||"";}
 
 /* ---------- Multijoueurs > Groupe multijoueur (PeerJS, sans serveur à soi) ---------- */
-var gpg=gid("gpage"),gvw=gid("gview"),GMAX=8,GPRE="iechrono-gr-",PEERJS=null;
+var gpg=gid("gpage"),gvw=gid("gview"),GMAX=8,GPRE="iechrono-ouvert-",GSLOTS=10,LIST={peer:null,tmo:0,found:{},busy:false},PEERJS=null;
 var G={peer:null,host:false,code:"",me:"",conns:[],conn:null,members:[],view:"menu",sel:null,err:"",tmo:0};
 function loadPeerJS(){if(window.Peer)return Promise.resolve();if(!PEERJS)PEERJS=new Promise(function(ok,ko){
 var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
 s.onload=function(){window.Peer?ok():ko();};s.onerror=function(){PEERJS=null;ko();};document.head.appendChild(s);});return PEERJS;}
-function genCode(){var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c="",r=new Uint32Array(6);crypto.getRandomValues(r);for(var k=0;k<6;k++)c+=A[r[k]%A.length];return c;}
 function myCard(){return {n:PROF.n,i:PROF.p?PROF.p.i:"",pn:PROF.p?PROF.p.n:""};}
 function cleanM(m,id,host){m=m||{};return {id:String(id||m.id||""),n:String(m.n||"").slice(0,16),i:okUrl(m.i)?m.i:"",pn:String(m.pn||"").slice(0,60),host:!!(host!=null?host:m.host)};}
 function gReset(){clearTimeout(G.tmo);var p=G.peer;G.peer=null;G.host=false;G.code="";G.me="";G.conns=[];G.conn=null;G.members=[];G.sel=null;G.game=null;G.assign={};G.gt=null;G.gsel=null;G.flash="";G.notes={};nClose();
@@ -430,26 +429,35 @@ function gRefresh(){if(G.sel&&!G.members.some(function(m){return m.id===G.sel;})
 /* hôte */
 function gBroadcast(){var list=G.members.slice(0,GMAX);G.conns.forEach(function(c){if(c.open)try{c.send({t:"members",code:G.code,list:list});}catch(e){}});gRefresh();}
 function gHostConn(c){c.on("data",function(d){if(!d||typeof d!=="object")return;
+if(d.t==="info"){var h=G.members[0]||{};try{c.send({t:"info",n:h.n||"",count:G.members.length});}catch(e){}return;}
 if(d.t==="guess"){var ok=hostGuess(c.peer,String(d.target||""),d.tech);try{c.send({t:"guessres",ok:ok,target:String(d.target||"")});}catch(e){}return;}
 if(d.t==="hello"||d.t==="profile"){var known=G.conns.indexOf(c)>=0;
 if(!known){if(G.members.length>=GMAX){try{c.send({t:"full"});}catch(e){}setTimeout(function(){c.close();},300);return;}G.conns.push(c);}
 var m=cleanM(d.p,c.peer,false),k=-1;G.members.forEach(function(x,j){if(x.id===m.id)k=j;});if(k>=0)G.members[k]=m;else G.members.push(m);gBroadcast();}});
-c.on("close",function(){G.conns=G.conns.filter(function(x){return x!==c;});G.members=G.members.filter(function(x){return x.id!==c.peer;});gBroadcast();gDropPlayer(c.peer);});}
+c.on("close",function(){if(G.conns.indexOf(c)<0)return;G.conns=G.conns.filter(function(x){return x!==c;});G.members=G.members.filter(function(x){return x.id!==c.peer;});gBroadcast();gDropPlayer(c.peer);});}
 function createGroup(tries){tries=tries||0;gReset();G.view="wait";G.err="";drawG();
-loadPeerJS().then(function(){var code=genCode(),p=new Peer(GPRE+code.toLowerCase());G.peer=p;
+loadPeerJS().then(function(){var code=String(tries+1),p=new Peer(GPRE+code);G.peer=p;
 p.on("open",function(id){if(G.peer!==p)return;G.host=true;G.code=code;G.me=id;G.members=[cleanM(myCard(),id,true)];G.view="group";drawG();});
 p.on("connection",function(c){if(G.peer===p&&G.host)gHostConn(c);});
 p.on("disconnected",function(){if(G.peer===p&&!p.destroyed)try{p.reconnect();}catch(e){}});
-p.on("error",function(e){if(G.peer!==p)return;if(e&&e.type==="unavailable-id"&&tries<3){createGroup(tries+1);return;}
+p.on("error",function(e){if(G.peer!==p)return;if(e&&e.type==="unavailable-id"){if(tries+1<GSLOTS)createGroup(tries+1);else gFail("Les "+GSLOTS+" groupes sont déjà pris. Rejoins-en un.");return;}
 if(G.host&&e&&e.type==="peer-unavailable")return;gFail(G.host?"Le groupe a été interrompu (connexion perdue).":"Impossible de créer le groupe. Vérifie ta connexion internet.");});
 }).catch(function(){gFail("Impossible de charger le module multijoueur. Vérifie ta connexion internet.");});}
-/* invité */
-function joinGroup(){var inp=gid("gcodein"),code=(inp?inp.value:"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-if(code.length!==6){G.err="Le code fait 6 caractères (lettres et chiffres).";drawG();var x=gid("gcodein");if(x){x.value=code;x.focus();}return;}
-gReset();G.view="wait";G.err="";drawG();
+/* invité : on interroge chaque place pour trouver les groupes ouverts */
+function stopList(){clearTimeout(LIST.tmo);var p=LIST.peer;LIST.peer=null;LIST.busy=false;if(p)try{p.destroy();}catch(e){}}
+function listGroups(){stopList();gReset();G.view="join";LIST.found={};LIST.busy=true;drawG();
+loadPeerJS().then(function(){if(G.view!=="join"||gpg.hidden){stopList();return;}var p=new Peer();LIST.peer=p;
+function end(){if(LIST.peer!==p)return;stopList();if(G.view==="join"&&!gpg.hidden)drawG();}
+LIST.tmo=setTimeout(end,6000);
+p.on("open",function(){if(LIST.peer!==p)return;for(var k=1;k<=GSLOTS;k++)(function(code){var c=p.connect(GPRE+code,{reliable:true});
+c.on("open",function(){try{c.send({t:"info"});}catch(e){}});
+c.on("data",function(d){if(LIST.peer!==p||!d||d.t!=="info")return;LIST.found[code]={n:String(d.n||"").slice(0,16),count:+d.count||1};if(G.view==="join"&&!gpg.hidden)drawG();});})(String(k));});
+p.on("error",function(e){if(LIST.peer!==p||(e&&e.type==="peer-unavailable"))return;stopList();G.err="Recherche impossible. Vérifie ta connexion internet.";if(G.view==="join"&&!gpg.hidden)drawG();});
+}).catch(function(){stopList();G.err="Impossible de charger le module multijoueur. Vérifie ta connexion internet.";if(G.view==="join"&&!gpg.hidden)drawG();});}
+function joinGroup(code){stopList();gReset();G.view="wait";G.err="";drawG();
 loadPeerJS().then(function(){var p=new Peer();G.peer=p;
-G.tmo=setTimeout(function(){if(G.peer===p&&!G.code)gFail("Pas de réponse du groupe "+code+". Vérifie le code et que l’hôte a toujours la page ouverte.","join");},15000);
-p.on("open",function(id){if(G.peer!==p)return;G.me=id;var c=p.connect(GPRE+code.toLowerCase(),{reliable:true});G.conn=c;
+G.tmo=setTimeout(function(){if(G.peer===p&&!G.code)gFail("Pas de réponse du groupe "+code+". Actualise la liste.","join");},15000);
+p.on("open",function(id){if(G.peer!==p)return;G.me=id;var c=p.connect(GPRE+code,{reliable:true});G.conn=c;
 c.on("open",function(){try{c.send({t:"hello",p:myCard()});}catch(e){}});
 c.on("data",function(d){if(G.peer!==p||!d||typeof d!=="object")return;
 if(d.t==="game"){var gg=d.g;if(gg&&gg.mode==="joueur"&&!PLAYERS)loadPlayers().then(function(){if(G.peer===p)applyGame(cleanGame(gg));});else applyGame(gg?cleanGame(gg):null);return;}
@@ -460,7 +468,7 @@ G.members=d.list.slice(0,GMAX).map(function(m){return cleanM(m);});if(G.view!=="
 c.on("close",function(){if(G.peer===p&&G.code)gFail("Le groupe a été dissous par l’hôte.");});});
 p.on("disconnected",function(){if(G.peer===p&&!p.destroyed)try{p.reconnect();}catch(e){}});
 p.on("error",function(e){if(G.peer!==p)return;
-gFail(e&&e.type==="peer-unavailable"?"Aucun groupe trouvé avec le code "+code+".":"Connexion au groupe impossible. Vérifie ta connexion internet.","join");});
+gFail(e&&e.type==="peer-unavailable"?"Le groupe "+code+" n’existe plus.":"Connexion au groupe impossible. Vérifie ta connexion internet.","join");});
 }).catch(function(){gFail("Impossible de charger le module multijoueur. Vérifie ta connexion internet.","join");});}
 function leaveGroup(){gReset();G.view="menu";G.err="";drawG();gid("gcreate").focus();}
 /* profil modifié pendant qu’on est dans un groupe */
@@ -474,8 +482,8 @@ if(m){t.textContent="Profil de "+(m.n||"Joueur");var av=el("div","pav");if(m.i)a
 var info=el("div","pinfo");[["Pseudo",m.n||"Joueur"],["Photo de profil",m.pn||"Aucune"],["Rôle",(m.host?"Hôte":"Membre")+(m.id===G.me?" (toi)":"")]].forEach(function(x){
 var b=el("div","dm");b.appendChild(el("small",null,x[0]));b.appendChild(el("b",null,x[1]));info.appendChild(b);});c.appendChild(info);
 d.textContent="Groupe "+G.code+" · "+G.members.length+" joueur"+(G.members.length>1?"s":"");cap.textContent="Touche un autre joueur ci-dessous.";return;}
-t.textContent="Groupe multijoueur";var box=el("div","gcodebig");box.appendChild(el("small",null,"Code du groupe"));box.appendChild(el("b",null,G.code));
-box.appendChild(el("small",null,G.host?"Donne ce code à l’autre joueur : il l’entre dans « Rejoindre un groupe ».":"Tu as rejoint ce groupe."));c.appendChild(box);
+t.textContent="Groupe multijoueur";var box=el("div","gcodebig");box.appendChild(el("small",null,"Groupe ouvert"));box.appendChild(el("b",null,G.code));
+box.appendChild(el("small",null,G.host?"Les autres le trouvent dans « Rejoindre un groupe ».":"Tu as rejoint ce groupe."));c.appendChild(box);
 d.textContent=G.members.length+" joueur"+(G.members.length>1?"s":"")+" dans le groupe"+(G.host?" · garde cette page ouverte":"");
 cap.textContent="Touche le pseudo d’un joueur pour voir son profil.";}
 function drawG(){gpg.textContent="";var err=G.err;G.err="";
@@ -483,7 +491,6 @@ if(G.view==="game"||G.view==="guess"){if(G.game){drawGame();return;}G.view="grou
 tdr.hidden=true;stopVid();
 if(G.view==="group"){ilst.hidden=true;gvw.hidden=false;gTop();
 gpg.innerHTML='<div class="title"><i></i>Groupe</div><button class="opt" id="gclose">Fermer</button><button class="opt" id="gleave">Quitter</button>';
-var band=el("button","gband");band.id="gcopy";band.type="button";band.appendChild(el("span",null,"Code"));band.appendChild(el("b",null,G.code));band.appendChild(el("span",null,"(copier)"));gpg.appendChild(band);
 var ctl=el("div","gflow");if(G.game&&!G.game.over){var bg=el("button","bbtn t-purple","Partie en cours › Jouer");bg.id="ggame";ctl.appendChild(bg);}
 else if(G.host){[["gstart","t-purple","Lancer Tech. spé."],["gstartjf","t-red","Lancer Joueurs"]].forEach(function(x){
 var bs=el("button","bbtn "+x[1],x[2]);bs.id=x[0];if(G.members.length<2){bs.disabled=true;bs.style.opacity=".5";}ctl.appendChild(bs);});}
@@ -498,23 +505,25 @@ sc.appendChild(sec);gpg.appendChild(sc);return;}
 gvw.hidden=true;
 if(G.view==="wait"){gpg.innerHTML='<div class="title"><i></i>Multijoueurs</div><div class="gflow"><div class="imsg">Connexion en cours…</div><button class="bbtn t-red" id="gcancel">Annuler</button></div>';
 msg("Jeu en multi","Connexion au serveur de mise en relation…");return;}
-if(G.view==="join"){gpg.innerHTML='<div class="title"><i></i>Rejoindre un groupe</div><button class="opt" id="gback">Retour</button>'+
-'<div class="pform"><div class="pfield"><label for="gcodein">Code</label><input id="gcodein" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123"></div></div>'+
-'<div class="gflow"><button class="bbtn t-blue" id="gjoin">Rejoindre</button></div>';
-if(err)gpg.lastChild.appendChild(el("div","imsg",err));
-msg("Rejoindre un groupe","Entre le code de 6 caractères donné par le joueur qui a créé le groupe.");return;}
+if(G.view==="join"){gpg.innerHTML='<div class="title"><i></i>Rejoindre un groupe</div><button class="opt" id="gback">Retour</button><div class="gflow"></div>';
+var fl=gpg.lastChild,codes=Object.keys(LIST.found).sort(function(a,b){return a-b;});
+codes.forEach(function(k){var g=LIST.found[k],x=el("button","bbtn t-blue","Groupe "+k+" · "+(g.n||"Joueur")+" ("+g.count+"/"+GMAX+")");x.type="button";x.setAttribute("data-join",k);if(g.count>=GMAX)x.disabled=true;fl.appendChild(x);});
+if(LIST.busy)fl.appendChild(el("div","imsg","Recherche des groupes…"));
+else{if(!codes.length&&!err)fl.appendChild(el("div","imsg","Aucun groupe ouvert pour le moment."));var rf=el("button","bbtn t-purple","Actualiser la liste");rf.id="gjoinmenu";fl.appendChild(rf);}
+if(err)fl.appendChild(el("div","imsg",err));
+msg("Rejoindre un groupe","Touche un groupe pour entrer, sans code.");return;}
 gpg.innerHTML='<div class="title"><i></i>Multijoueurs</div><div class="bbtns"><button class="bbtn t-blue" id="gcreate">Créer un groupe</button><button class="bbtn t-purple" id="gjoinmenu">Rejoindre un groupe</button><button class="bbtn t-red" id="gclose">Fermer</button></div>';
-msg("Jeu en multi",err||"Crée un groupe et donne son code à un ami,\nou rejoins le groupe d’un ami avec son code.\n\nJeux : Tech. spé. (deviner la technique secrète)\net Joueurs (deviner le joueur secret).\n\nTon pseudo et ta photo viennent de le menu Profil.");}
+msg("Jeu en multi",err||"Crée un groupe,\nou rejoins un groupe déjà ouvert.\n\nJeux : Tech. spé. (deviner la technique secrète)\net Joueurs (deviner le joueur secret).\n\nTon pseudo et ta photo viennent du menu Profil.");}
 function openStrat(){jHide();stopVid();tdr.hidden=true;bdr.hidden=true;ipg.hidden=true;ivw="";closeProfile(true);
 gpg.hidden=false;if(G.view==="guess")G.view="game";if(["group","wait","game"].indexOf(G.view)<0)G.view="menu";drawG();var f=gid("gcreate")||gid("gclose");if(f)f.focus();}
-function closeStrat(silent){if(gpg.hidden)return;if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid("stratBtn").focus();}
+function closeStrat(silent){if(gpg.hidden)return;stopList();if(G.view==="join")G.view="menu";if(G.view==="guess")G.view="game";gpg.hidden=true;gvw.hidden=true;ilst.hidden=true;tdr.hidden=true;stopVid();if(!silent)gid("stratBtn").focus();}
 gid("stratBtn").addEventListener("click",openStrat);
 gpg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
 if(b.id==="gclose")closeStrat();
 else if(b.id==="gcreate")createGroup();
-else if(b.id==="gjoinmenu"){G.view="join";G.err="";drawG();gid("gcodein").focus();}
-else if(b.id==="gjoin")joinGroup();
-else if(b.id==="gback"){G.view="menu";drawG();gid("gjoinmenu").focus();}
+else if(b.id==="gjoinmenu"){G.err="";listGroups();}
+else if(b.hasAttribute("data-join"))joinGroup(b.getAttribute("data-join"));
+else if(b.id==="gback"){stopList();G.view="menu";drawG();gid("gjoinmenu").focus();}
 else if(b.id==="gcancel"){gReset();G.view="menu";drawG();}
 else if(b.id==="gleave")leaveGroup();
 else if(b.id==="gstart")sOpen({mode:"tech",pool:""});
@@ -528,11 +537,9 @@ else if(b.id==="gnotes")nOpen(G.view==="guess"?G.gt:null);
 else if(b.id==="gguessback"){G.view="game";G.gt=null;drawG();}
 else if(b.hasAttribute("data-p"))gTapPlayer(b.getAttribute("data-p"));
 else if(b.hasAttribute("data-t"))gGuess(+b.getAttribute("data-t"));
-else if(b.id==="gcopy"){try{navigator.clipboard.writeText(G.code).then(function(){var s=b.lastChild;s.textContent="(copié !)";});}catch(x){}}
 else if(b.hasAttribute("data-m")){G.sel=b.getAttribute("data-m");drawG();var r=gpg.querySelector('[data-m="'+G.sel+'"]');if(r)r.focus();}});
-gpg.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="gcodein"){e.preventDefault();joinGroup();}});
 document.addEventListener("keydown",function(e){if(e.key!=="Escape"||gpg.hidden)return;
-if(G.view==="join"){G.view="menu";drawG();}else if(G.view==="guess"){G.view="game";G.gt=null;drawG();}else if(G.view==="group"&&G.sel){G.sel=null;drawG();}else closeStrat();});
+if(G.view==="join"){stopList();G.view="menu";drawG();}else if(G.view==="guess"){G.view="game";G.gt=null;drawG();}else if(G.view==="group"&&G.sel){G.sel=null;drawG();}else closeStrat();});
 /* ---------- Parties en multi : Tech. spé. (technique secrète) ou Joueurs (joueur secret), les autres devinent à l’oral ---------- */
 function isJ(m){return m==="joueur";}
 function vIdx(x,m){var n=isJ(m)?(PLAYERS?PLAYERS.length:0):T.length;return typeof x==="number"&&x%1===0&&x>=0&&x<n?x:-1;}
